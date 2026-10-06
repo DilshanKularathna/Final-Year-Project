@@ -41,6 +41,9 @@ class SmorphiRobot:
         self.path_index = 0
         self.goal = None
         self.task_label = ""
+        self.mcda_action = "WAITING"
+        self.mcda_score = 0.0
+        self.mcda_route_risk = 0.0
 
         # movement & left-hand lane offset
         self.speed = 0.0
@@ -91,6 +94,9 @@ class SmorphiRobot:
         self.phase = "IDLE"
         self.goal = None
         self.task_label = ""
+        self.mcda_action = "WAITING"
+        self.mcda_score = 0.0
+        self.mcda_route_risk = 0.0
         self.set_state(STATE_IDLE)
 
     # ── Markov Localization Update ───────────────────────────────────────

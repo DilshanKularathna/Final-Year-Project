@@ -329,3 +329,39 @@ python main.py
 ```
 
 Press **ESC** or close the window to exit.
+
+### MCDA Robot Decisions
+
+The coordinator uses the MCDA safety, urgency, and traffic agents to control
+active robots. It evaluates stopping, slowing to 0.4 m/s, and taking an
+available alternate route. Distances and speeds are converted using the
+simulation's 80 pixels-per-metre scale and 60 FPS rate. The Map of Dynamics
+risk values sampled along each candidate route reduce that route's safety
+score. The selected action, score, and route risk are shown in each robot's
+HUD row and decision changes are printed in the terminal.
+
+The existing **60 px inner human zone remains an unconditional emergency
+stop**. Existing robot right-of-way yielding also remains active. Robots return
+to their assigned task path after an MCDA detour or stop is no longer selected.
+
+For repeatable MCDA contexts, use these keys while the simulation window is
+focused:
+
+| Key | Scenario |
+|---|---|
+| **F1** | Unaware worker at 2.2 m |
+| **F2** | Aware worker at 3.5 m |
+| **F3** | Blocked alternate aisle |
+| **F4** | Return to live human distance and heading |
+
+Scenario keys change MCDA input values while humans continue wandering. The
+real 60 px emergency-stop check always uses actual simulation positions.
+MoD overlay controls are unchanged: **M** toggles the overlay, **1–4** select
+layers, and **S** exports a snapshot.
+
+Run the focused checks from the repository root:
+
+```bash
+python MCDA/test_simple.py
+python -m pytest Sim/tests/test_mcda_control.py
+```

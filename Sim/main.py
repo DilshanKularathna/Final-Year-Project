@@ -54,7 +54,7 @@ def _draw_proxemic_zones(surface, human):
                  (hx - PROXEMIC_INNER_RADIUS, hy - PROXEMIC_INNER_RADIUS))
 
 
-def _draw_hud(surface, clock, robots, humans, frame):
+def _draw_hud(surface, clock, robots, humans, frame, scenario=None):
     """Render a small heads-up display with FPS, fleet state colors, and task telemetry."""
     font = pygame.font.SysFont("consolas", 12, bold=True)
     y = 6
@@ -62,9 +62,15 @@ def _draw_hud(surface, clock, robots, humans, frame):
                           True, COLOR_TEXT_DIM)
     surface.blit(fps_lbl, (6, y))
     y += 16
+    scenario_lbl = font.render(
+        f"MCDA: {scenario or 'LIVE'} | F1 unaware  F2 aware  F3 blocked detour  F4 live",
+        True, COLOR_TEXT_DIM)
+    surface.blit(scenario_lbl, (6, y))
+    y += 16
 
     for r in robots:
-        info = (f"R{r.id} [{r.state:>10s}]  "
+        info = (f"R{r.id} [{r.state:>10s}] MCDA={r.mcda_action:<11s} "
+                f"risk={r.mcda_route_risk:.2f} score={r.mcda_score:.2f}  "
                 f"pos=({r.position[0]:.0f},{r.position[1]:.0f})  "
                 f"task={r.task_label}")
         color = pygame.Color(*(__import__('config').STATE_COLORS.get(
@@ -126,6 +132,7 @@ def main():
 
         mod_cfg = MoDConfig.from_dict(MAP_OF_DYNAMICS)
         mod_engine = MapOfDynamics(static_map, mod_cfg)
+        coordinator.set_risk_map(mod_engine)
 
         mod_visibility = VisibilityEstimator(
             static_map,
@@ -173,6 +180,14 @@ def main():
             elif event.type == pygame.KEYDOWN:
                 if event.key == pygame.K_ESCAPE:
                     running = False
+                elif event.key == pygame.K_F1:
+                    coordinator.set_scenario("unaware")
+                elif event.key == pygame.K_F2:
+                    coordinator.set_scenario("aware")
+                elif event.key == pygame.K_F3:
+                    coordinator.set_scenario("blocked_detour")
+                elif event.key == pygame.K_F4:
+                    coordinator.set_scenario(None)
                 # MoD keyboard controls
                 elif mod_overlay is not None:
                     mod_overlay.handle_key(event.key, sim_time_s, screen)
@@ -180,9 +195,6 @@ def main():
         # ── update ───────────────────────────────────────────────────────
         for h in humans:
             h.update()
-        coordinator.update()
-        for robot in robots:
-            robot.update()
 
         # ── MoD update (feature-flagged) ─────────────────────────────────
         if mod_enabled and mod_engine is not None:
@@ -214,6 +226,12 @@ def main():
             # MoD step (window close, risk recomputation)
             mod_engine.step(sim_time_s)
 
+        # Make the current frame's MoD risk layer available to MCDA before
+        # decisions and robot movement are applied.
+        coordinator.update()
+        for robot in robots:
+            robot.update()
+
         # ── render ───────────────────────────────────────────────────────
         warehouse.draw(screen)
 
@@ -227,7 +245,7 @@ def main():
             h.draw(screen)
         for robot in robots:
             robot.draw(screen)
-        _draw_hud(screen, clock, robots, humans, frame)
+        _draw_hud(screen, clock, robots, humans, frame, coordinator.scenario)
 
         pygame.display.flip()
         clock.tick(FPS)
