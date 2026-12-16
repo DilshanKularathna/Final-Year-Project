@@ -1,0 +1,29 @@
+simulation:
+  duration_s: 1800
+  dt: 0.1
+  robots: 2
+  humans: 4
+  seed: 1
+  layout: aisles
+  planner: proposed_full
+  task_period_s: 40
+  pretrain_days: 7
+  sensor: {range_m: 5.0, fov_deg: 180, detection_probability: 0.95, position_noise_m: 0.05}
+  risk: {alpha: 0.3, beta: 0.7, p0: 0.05, m0: 600, m: 600, half_life_recency: 30, sigma: 0.75}
+matrix:
+  alphas: [0.3, 0.1, 0.5, 0.7, 0.9]
+  recency_half_lives_s: [30, 10, 60]
+  counter_half_lives_days: [14, 1, 7, 30]
+  sigmas_m: [0.75, 0.25, 0.5, 1.0]
+  risk_weights: [4, 1, 7, 10]
+  cell_sizes_m: [0.5, 0.25]  # 1.0 m cannot represent the layouts' 0.5 m aisles
+  sensor_fovs_deg: [180, 90, 360]
+  sensor_ranges_m: [5, 2, 8]
+matrix_mode: one_at_a_time
+seeds: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20]
+layouts: [aisles]
+workers: 8
+logging:
+  seeds: first      # replay logs for the first seed only ("all", "none", or a list)
+  every_s: 1.0      # one logged frame per simulated second
+output_dir: results/sensitivity

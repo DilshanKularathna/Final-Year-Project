@@ -15,7 +15,8 @@ class SafetyAgent(BaseEvaluatorAgent):
             return 1.0  # Full stop is always safest
 
         safety_margin = min(1.0, context.human_distance_m / 5.0)
-        speed_factor = max(0.0, 1.0 - (action.speed_m_s / 2.0))
+        reference_speed = max(context.robot_max_speed_m_s, 1e-6)
+        speed_factor = max(0.0, 1.0 - (action.speed_m_s / reference_speed))
 
         score = (safety_margin * 0.6) + (speed_factor * 0.4)
 

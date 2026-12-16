@@ -1,0 +1,61 @@
+<mujoco model="smorphi_single">
+  <compiler angle="degree" coordinate="local"/>
+  
+  <option timestep="0.002" gravity="0 0 -9.81" integrator="implicitfast"/>
+
+  <visual>
+    <headlight diffuse="0.6 0.6 0.6" ambient="0.3 0.3 0.3" specular="0 0 0"/>
+    <rgba haze="0.15 0.25 0.35 1"/>
+    <global azimuth="135" elevation="-35"/>
+  </visual>
+
+  <asset>
+    <texture type="skybox" builtin="gradient" rgb1="0.3 0.5 0.7" rgb2="0 0 0" width="512" height="3072"/>
+    <texture name="grid" type="2d" builtin="checker" width="512" height="512" rgb1="0.15 0.15 0.18" rgb2="0.22 0.22 0.26"/>
+    <material name="grid" texture="grid" texrepeat="15 15" reflectance="0.1"/>
+    <material name="mod_blue" rgba="0.15 0.45 0.85 1"/>
+    <material name="mod_orange" rgba="0.90 0.45 0.15 1"/>
+    <material name="hinge_dark" rgba="0.2 0.2 0.2 1"/>
+    <material name="wheel" rgba="0.08 0.08 0.08 1"/>
+  </asset>
+
+  <default>
+    <!-- Low friction sliding contact to simulate omnidirectional Mecanum wheels -->
+    <geom friction="0.02 0.005 0.0001" condim="3" margin="0.001"/>
+    <joint damping="1.5" armature="0.05"/>
+  </default>
+
+  <worldbody>
+    <light pos="0 0 4" dir="0 0 -1" directional="true"/>
+    <geom name="floor" type="plane" size="5 5 0.1" material="grid" friction="0.05 0.005 0.0001"/>
+
+    <!-- Smorphi Single: one 0.17 x 0.17 m chassis, 0.21 m overall height. -->
+    <body name="smorphi_single" pos="0 0 0">
+      <!-- Planar locomotion joints (X, Y, Yaw). -->
+      <joint name="base_x" type="slide" axis="1 0 0" damping="8.0"/>
+      <joint name="base_y" type="slide" axis="0 1 0" damping="8.0"/>
+      <joint name="base_yaw" type="hinge" axis="0 0 1" damping="2.0"/>
+
+      <!-- Lower chassis shell, with stacked decks to match the single-unit photo. -->
+      <geom name="single_chassis" type="box" pos="0 0 0.07" size="0.085 0.085 0.035" mass="1.8" material="mod_orange"/>
+      <geom name="lower_deck" type="box" pos="0 0 0.115" size="0.085 0.085 0.006" mass="0" material="mod_blue" contype="0" conaffinity="0"/>
+      <geom name="electronics_stack" type="box" pos="0 0 0.15" size="0.06 0.06 0.029" mass="0" material="mod_blue" contype="0" conaffinity="0"/>
+      <geom name="upper_deck" type="box" pos="0 0 0.185" size="0.085 0.085 0.006" mass="0" material="mod_blue" contype="0" conaffinity="0"/>
+      <geom name="top_unit" type="box" pos="0 0 0.2" size="0.04 0.04 0.01" mass="0" material="mod_orange" contype="0" conaffinity="0"/>
+
+      <!-- Four 30 mm radius wheel visuals at the offsets from the Arduino library. -->
+      <geom name="wheel_fl" type="cylinder" pos="0.05925 0.035 0.03" size="0.03 0.012" quat="0.707107 0.707107 0 0" mass="0" material="wheel" contype="0" conaffinity="0"/>
+      <geom name="wheel_fr" type="cylinder" pos="0.05925 -0.035 0.03" size="0.03 0.012" quat="0.707107 0.707107 0 0" mass="0" material="wheel" contype="0" conaffinity="0"/>
+      <geom name="wheel_rl" type="cylinder" pos="-0.05925 0.035 0.03" size="0.03 0.012" quat="0.707107 0.707107 0 0" mass="0" material="wheel" contype="0" conaffinity="0"/>
+      <geom name="wheel_rr" type="cylinder" pos="-0.05925 -0.035 0.03" size="0.03 0.012" quat="0.707107 0.707107 0 0" mass="0" material="wheel" contype="0" conaffinity="0"/>
+    </body>
+  </worldbody>
+
+  <actuator>
+    <!-- Velocity controls abstract the brushed DC drives; torque constants were not provided. -->
+    <velocity name="move_x" joint="base_x" kv="15" ctrlrange="-1.1 1.1"/>
+    <velocity name="move_y" joint="base_y" kv="15" ctrlrange="-1.1 1.1"/>
+    <velocity name="rotate_yaw" joint="base_yaw" kv="3" ctrlrange="-2.12 2.12"/>
+
+  </actuator>
+</mujoco>

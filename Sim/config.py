@@ -24,11 +24,11 @@ GRID_ROWS     = WINDOW_HEIGHT // CELL_SIZE   # 18 rows
 # Robot Parameters (Smorphi-style holonomic)
 # ─────────────────────────────────────────────────────────────────────────────
 ROBOT_RADIUS       = 14       # visual radius in pixels
-ROBOT_SPEED        = 2.0      # nominal movement speed (px / frame)
+ROBOT_SPEED        = 3.0      # nominal movement speed (px / frame)
 ROBOT_YIELD_SPEED  = 0.0      # speed while yielding (full stop)
 ROBOT_REROUTE_SPEED = 1.5     # speed while taking alternate route
-NUM_ROBOTS         = 4        # 4 robots in fleet
-NUM_HUMANS         = 2        # 2 human workers in warehouse
+NUM_ROBOTS         = 5        # 4 robots in fleet
+NUM_HUMANS         = 3        # 2 human workers in warehouse
 LANE_KEEP_OFFSET   = 7.0      # lateral offset in pixels (left side of heading)
 WHCA_WINDOW             = 60     # Space-Time reservation horizon window (time steps)
 PHYSICAL_COLLISION_MARGIN = 2.0   # Hard physical circle pushback buffer (px)
@@ -104,6 +104,18 @@ STATE_COLORS = {
 # ─────────────────────────────────────────────────────────────────────────────
 PIXELS_PER_METER = 80.0           # 1 grid cell (40 px) = 0.5 m
 
+# MCDA action preference weights. Higher urgency weight prevents routine,
+# low-risk encounters from making robots stop indefinitely. The 60 px
+# proxemic emergency stop remains an unconditional coordinator rule.
+MCDA_WEIGHTS = {
+    "safety": 0.25,
+    "urgency": 0.55,
+    "traffic": 0.20,
+}
+MCDA_SLOW_SPEED_RATIO = 0.65    # MCDA slow action runs at 65% of ROBOT_SPEED
+MCDA_DETOUR_SPEED_RATIO = 0.85 # detours run at 85% of ROBOT_SPEED
+MCDA_CRUISE_MAX_RISK = 0.12    # cruise only when sampled route risk is below this
+
 # ─────────────────────────────────────────────────────────────────────────────
 # Simulation Phase
 # ─────────────────────────────────────────────────────────────────────────────
@@ -140,7 +152,7 @@ MAP_OF_DYNAMICS = {
 
     # ── Sensing parameters ───────────────────────────────────────────────
     "sensor_fov_deg": 360.0,        # field of view in degrees (360 = omnidirectional)
-    "sensor_max_range_m": 3.0,      # maximum sensor range in metres
+    "sensor_max_range_m": 1.0,      # maximum sensor range in metres
     "sensor_n_rays": 180,           # number of rays for visibility estimation
     "detection_mode": "ground_truth",  # "ground_truth" | "lidar_dynamic_points"
     "detection_prob": 1.0,          # probability of detecting a visible human

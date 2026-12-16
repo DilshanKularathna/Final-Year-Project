@@ -1,0 +1,530 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[margin=2.3cm]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools,bm}
+\usepackage{booktabs,array,enumitem,xcolor}
+\usepackage{algorithm}
+\usepackage{algpseudocode}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning}
+\usepackage[hidelinks]{hyperref}
+
+\setlength{\parskip}{4pt}
+\setlength{\parindent}{0pt}
+
+% ---------- theorem environments ----------
+\theoremstyle{plain}
+\newtheorem{lemma}{Lemma}
+\newtheorem{proposition}{Proposition}
+\newtheorem{theorem}{Theorem}
+\theoremstyle{definition}
+\newtheorem{definition}{Definition}
+\newtheorem{example}{Example}
+\theoremstyle{remark}
+\newtheorem{remark}{Remark}
+
+% ---------- macros ----------
+\newcommand{\ndet}{n^{\mathrm{det}}}
+\newcommand{\nobs}{n^{\mathrm{obs}}}
+\newcommand{\tndet}{\tilde{n}^{\mathrm{det}}}
+\newcommand{\tnobs}{\tilde{n}^{\mathrm{obs}}}
+\newcommand{\tlast}{t^{\mathrm{last}}}
+\newcommand{\Rraw}{R^{\mathrm{raw}}}
+\newcommand{\Rdir}{R^{\mathrm{dir}}}
+\newcommand{\C}{\mathcal{C}}
+\newcommand{\1}{\mathbb{1}}
+
+\title{Human-Aware Spatio-Temporal Risk Map\\for Multi-Robot Warehouse Path Planning\\[2pt]
+\large Final Model (v1) and Maps-of-Dynamics Extension (v2)}
+\author{Final Year Project\\ Human-Aware Multi-Robot Perception for Adaptive Warehouse Operations}
+\date{\today}
+
+\begin{document}
+\maketitle
+
+% =====================================================================
+\section{Overview and scope}
+% =====================================================================
+
+The model assigns every cell of a warehouse grid a \emph{risk of encountering a human}, $R\in(0,1)$, which a path planner uses as an extra edge cost. It combines two timescales:
+\begin{itemize}[nosep]
+  \item a \textbf{long-term term} $f$: where and when humans are usually present (learned, slowly forgotten, one estimate per time-of-day slot);
+  \item a \textbf{short-term term} $g$: how recently a human was seen in the cell (fast exponential decay).
+\end{itemize}
+
+\textbf{Version 1 (v1)} is an \emph{occupancy-pattern map}: it learns where and when humans are, and it is the version to be implemented and validated first. \textbf{Version 2 (v2)} adds a direction histogram per cell and time slot, which turns the model into a \emph{map of dynamics} with a direction-aware planner cost. v2 only adds modules to v1. Nothing in v1 has to be redesigned.
+
+\begin{figure}[ht]
+\centering
+\resizebox{\textwidth}{!}{%
+\begin{tikzpicture}[node distance=7mm and 9mm,
+  box/.style={draw, rounded corners, align=center, minimum height=10mm, minimum width=26mm, fill=gray!8, font=\small},
+  arr/.style={-{Stealth[length=2.2mm]}, thick}]
+  \node[box] (rob) {Robots\\detections, pose,\\sensor footprint};
+  \node[box, right=of rob] (fus) {Fusion server\\map frame, gating,\\bin indicators};
+  \node[box, right=of fus, yshift=10mm] (f) {Long-term $f$\\slot counters};
+  \node[box, right=of fus, yshift=-10mm] (g) {Short-term $g$\\last-seen time};
+  \node[box, right=of f, yshift=-10mm] (r) {Risk $R$\\sum, then\\spatial spread};
+  \node[box, right=of r] (pl) {Planner\\edge cost};
+  \draw[arr] (rob)--(fus);
+  \draw[arr] (fus)--(f);
+  \draw[arr] (fus)--(g);
+  \draw[arr] (f)--(r);
+  \draw[arr] (g)--(r);
+  \draw[arr] (r)--(pl);
+  \draw[arr] (pl.south) -- ++(0,-9mm) -| (rob.south);
+\end{tikzpicture}}
+\caption{Data flow of the model. Robot motion changes what is observed next, closing the loop.}
+\end{figure}
+
+% =====================================================================
+\section{Notation, assumptions and parameters}
+% =====================================================================
+
+\begin{table}[ht]
+\centering
+\small
+\begin{tabular}{@{}p{2.6cm}p{8.6cm}p{2.4cm}@{}}
+\toprule
+Symbol & Meaning & Unit / range \\
+\midrule
+$c=(i,j)\in\C$ & grid cell, centre $\bm p_c\in\mathbb R^2$, side length $\Delta$ & --- \\
+$s(t)\in\{1,\dots,S\}$ & time-of-day slot containing time $t$ & --- \\
+$\tau$ & length of a time bin & s \\
+$O_c[k],\,D_c[k]$ & cell observed / human detected in bin $k$ & $\{0,1\}$ \\
+$\ndet_{c,s},\,\nobs_{c,s}$ & decayed detection and observation counters of cell $c$, slot $s$ & bins \\
+$P_{c,s}$ & smoothed occupancy probability & $(0,1)$ \\
+$f_c,\;g_c$ & long-term and short-term risk terms & $(0,\alpha)$, $[0,\beta]$ \\
+$\alpha,\beta$ & weights of $f$ and $g$, with $\alpha+\beta=1$ & $(0,1)$ \\
+$T_f,\;T_g$ & half-lives of the counters and of $g$ & s \\
+$\lambda$ & decay rate of $g$, $\lambda=\ln 2/T_g$ & s$^{-1}$ \\
+$\tlast_c$ & latest detection time in cell $c$ & s \\
+$R_c$ & final risk of cell $c$ & $(0,1)$ \\
+$w$ & risk weight in the planner cost & $\ge 0$ \\
+\bottomrule
+\end{tabular}
+\caption{Main symbols (the full parameter table is in Section~\ref{sec:params}).}
+\end{table}
+
+\textbf{Assumptions.}
+\begin{enumerate}[label=(A\arabic*),nosep]
+  \item Each robot localises in a common map frame with bounded error $\sigma_{\mathrm{loc}}$.
+  \item Robot clocks are synchronised to the server within $\varepsilon_{\mathrm{clk}}$ (NTP/chrony).
+  \item A human is detected as a map-frame position with a confidence $\varsigma\in[0,1]$. Walking speed is at most $v_h\approx 1.5$~m/s.
+  \item Static obstacles are known from the base map and are excluded from the planning graph.
+\end{enumerate}
+
+% =====================================================================
+\section{Spatio-temporal discretisation}
+% =====================================================================
+
+\textbf{Grid.} The floor is divided into $N_x\times N_y$ square cells $\C=\{1,\dots,N_x\}\times\{1,\dots,N_y\}$ of side $\Delta$. The distance between cell centres is $d_{cc'}=\lVert \bm p_c-\bm p_{c'}\rVert$.
+
+\textbf{Time slots.} A day of length $T_{\mathrm{day}}=86400$~s is split into $S$ slots of length $T_{\mathrm{slot}}=T_{\mathrm{day}}/S$ (default $S=24$, one slot per hour; shift boundaries can be used instead):
+\begin{equation}
+  s(t)=\left\lfloor \frac{t \bmod T_{\mathrm{day}}}{T_{\mathrm{slot}}}\right\rfloor+1 .
+\end{equation}
+A weekday/weekend index can be added as a second slot dimension if the data show different patterns.
+
+\textbf{Time bins.} Time is divided into bins of length $\tau$ (default 1~s), $t_k=k\tau$. All counting is done \emph{per bin}, never per frame.
+
+% =====================================================================
+\section{Multi-robot fusion}
+% =====================================================================
+
+A \textbf{central server} (fleet manager) receives data from all robots, fuses it, and broadcasts the map. Robots send raw detections, not counters, so there is a single authoritative copy of the statistics and no merge conflicts.
+
+\subsection{Map-frame detections}
+A raw detection from robot $r$ is
+\begin{equation}
+  z=(\bm p,\,t,\,\varsigma,\,r,\,[\psi,\,v,\,\mathrm{id}]),
+\end{equation}
+where $\bm p\in\mathbb R^2$ is the position in the \emph{map frame}, computed with the robot pose interpolated at the sensor \emph{capture} time $t$ (not the send or receive time); $\varsigma$ is the confidence; and the optional fields are heading, speed and local track ID (logged in v1, used in v2). Detections with $\varsigma<\varsigma_{\min}$ are discarded. Since robots publish pose and detections in the same frame used for localisation, no additional frame transformation is needed on the server.
+
+\subsection{De-duplication across robots}
+Two detections $z_a,z_b$ from \emph{different} robots are declared to be the same human if
+\begin{equation}
+  |t_a-t_b|\le \tau_g
+  \quad\text{and}\quad
+  \lVert\bm p_a-\bm p_b\rVert\le d_g,
+  \qquad d_g=d_0+k_\sigma\,\sigma_{\mathrm{loc}},
+  \label{eq:gate}
+\end{equation}
+so the spatial gate widens with the localisation uncertainty. Associated detections are assigned with global nearest-neighbour matching. Each resulting group is one fused human $h$ with
+\begin{equation}
+  \hat{\bm p}_h=\frac{\sum_i \varsigma_i\,\bm p_i}{\sum_i \varsigma_i},
+  \qquad
+  \hat t_h=\max_i t_i .
+\end{equation}
+
+\subsection{Bin indicators (second layer of duplicate protection)}
+For every cell $c$ and bin $k$ define
+\begin{align}
+  O_c[k] &= \1\{\exists\text{ robot whose sensor footprint covers } c \text{ during bin } k\}, \\
+  D_c[k] &= \1\{\exists\text{ fused human } h:\ \hat{\bm p}_h\in c \text{ during bin } k\}.
+\end{align}
+A detection implies the cell was observed, so $O_c[k]\leftarrow\max(O_c[k],D_c[k])$ and therefore $D_c[k]\le O_c[k]$.
+
+\begin{proposition}[Duplicate safety]\label{prop:dup}
+Let $N\ge 1$ robots (or $N$ failed associations) report humans in cell $c$ during bin $k$. Then $D_c[k]\in\{0,1\}$, so the detection counter of $c$ increases by at most one in that bin.
+\end{proposition}
+\begin{proof}
+$D_c[k]$ is an indicator of the existence of at least one fused human in $c$. It is a maximum over reports, not a sum. \qedhere
+\end{proof}
+
+Thus, even if the association gate~\eqref{eq:gate} fails, the counters are never inflated by more than one count per cell and bin. A person standing still produces one count per bin, so the counters measure \emph{occupancy time}, not detection frames.
+
+\subsection{Time synchronisation}
+\begin{proposition}[Effect of a clock error]\label{prop:clk}
+Suppose a timestamp has error $|\varepsilon|\le\varepsilon_{\mathrm{clk}}$. Then (i) the value of $g$ is wrong by a factor between $e^{-\lambda\varepsilon_{\mathrm{clk}}}$ and $e^{\lambda\varepsilon_{\mathrm{clk}}}$, i.e.\ a relative error of about $\lambda\varepsilon_{\mathrm{clk}}$, and (ii) the position of a walking human used for association is wrong by at most $v_h\varepsilon_{\mathrm{clk}}$.
+\end{proposition}
+\begin{proof}
+$g=\beta e^{-\lambda\Delta t}$, and replacing $\Delta t$ by $\Delta t\pm\varepsilon$ multiplies $g$ by $e^{\mp\lambda\varepsilon}$. A human moving at speed at most $v_h$ travels at most $v_h\varepsilon_{\mathrm{clk}}$ in time $\varepsilon_{\mathrm{clk}}$. \qedhere
+\end{proof}
+
+\begin{example}
+With $T_g=30$~s, $\lambda=\ln2/30\approx 0.0231$~s$^{-1}$. For $\varepsilon_{\mathrm{clk}}=0.1$~s the relative error of $g$ is about $0.23\%$ and the position error is $1.5\times0.1=0.15$~m. Clock synchronisation therefore matters mainly for the association gate, not for the decay.
+\end{example}
+
+Rules for consistency: (a) timestamp at capture time; (b) run chrony/NTP against the server; (c) update the last-seen time with $\tlast\leftarrow\max(\tlast,\hat t)$, which is safe for duplicates and for out-of-order messages; (d) clamp negative time differences to zero, $\Delta t^{+}=\max(0,\,t_{\mathrm{now}}-\tlast)$.
+
+\subsection{How often the map is shared}
+Two layers are sent at different rates because the map has two timescales:
+\begin{center}
+\small
+\begin{tabular}{@{}p{3.1cm}p{6.4cm}p{4cm}@{}}
+\toprule
+Layer & Content & Rate \\
+\midrule
+Fast layer & Detections $(\bm p,t,\varsigma,r)$, robot poses and footprints (robot $\to$ server); recency map $g$ and keep-out cells (server $\to$ robots) & event-driven, $f_{\mathrm{fast}}\ge v_h/\Delta$ \\
+Slow layer & Slot probabilities $P_{c,s}$ ($\to f$), only for changed cells & every $T_{\mathrm{slow}}=10$--$60$~s \\
+\bottomrule
+\end{tabular}
+\end{center}
+The fast rate is chosen so that a human cannot cross more than one cell between two updates: $f_{\mathrm{fast}}\ge v_h/\Delta$. For $v_h=1.5$~m/s and $\Delta=0.5$~m this gives $f_{\mathrm{fast}}\ge 3$~Hz (use 5--10~Hz in practice).
+
+Each robot plans on its \emph{local copy} of the last map received. If the map age exceeds $T_{\mathrm{stale}}$ (default 2~s, e.g.\ a Wi-Fi dropout), the robot reduces speed and relies on its onboard obstacle avoidance until the link recovers.
+
+% =====================================================================
+\section{Long-term term \texorpdfstring{$f$}{f}: slot-based occupancy probability}
+% =====================================================================
+
+\subsection{Counters per cell and time slot}
+For every cell $c$ and slot $s$ the server stores the counters $\ndet_{c,s}$, $\nobs_{c,s}$ and the time of the last update $u_{c,s}$. In bin $k$, with $s=s(t_k)$, the counters of every observed cell are updated by
+\begin{equation}
+  \nobs_{c,s}\leftarrow\nobs_{c,s}+O_c[k],
+  \qquad
+  \ndet_{c,s}\leftarrow\ndet_{c,s}+D_c[k].
+  \label{eq:counters}
+\end{equation}
+
+\subsection{Forgetting (lazy exponential decay)}
+Let $T_f$ be the half-life of old evidence (default 14 days). The decay factor over an elapsed time $\delta$ is
+\begin{equation}
+  \gamma(\delta)=2^{-\delta/T_f}.
+\end{equation}
+The \emph{effective counters} at time $t$ are
+\begin{equation}
+  \tndet_{c,s}(t)=\gamma\bigl(t-u_{c,s}\bigr)\,\ndet_{c,s},
+  \qquad
+  \tnobs_{c,s}(t)=\gamma\bigl(t-u_{c,s}\bigr)\,\nobs_{c,s}.
+  \label{eq:effective}
+\end{equation}
+Whenever a slot is touched, the stored counters are replaced by the effective counters, the increments of~\eqref{eq:counters} are added, and $u_{c,s}\leftarrow t_k$.
+
+\begin{remark}[Lazy decay equals periodic decay]
+Since $\gamma(a+b)=\gamma(a)\gamma(b)$, decaying only when a slot is touched, using the elapsed time, gives exactly the same result as decaying every counter periodically, but without scanning the whole grid. Both counters always receive the \emph{same} factor.
+\end{remark}
+
+\subsection{Smoothed probability with a hierarchical prior}
+Let $m_0,m>0$ be prior strengths (in bins) and $p_0\in(0,1)$ a small prior risk. The all-day estimate of cell $c$ and the slot estimate are
+\begin{align}
+  \bar P_c(t) &= \frac{\sum_{s'}\tndet_{c,s'}(t)+m_0\,p_0}{\sum_{s'}\tnobs_{c,s'}(t)+m_0},
+  \label{eq:Pbar}\\[4pt]
+  P_{c,s}(t) &= \frac{\tndet_{c,s}(t)+m\,\bar P_c(t)}{\tnobs_{c,s}(t)+m}.
+  \label{eq:P}
+\end{align}
+With no data in a slot, $P_{c,s}=\bar P_c$ (the cell average); with no data at all, $P_{c,s}=p_0$. With a lot of data, $P_{c,s}\to\tndet_{c,s}/\tnobs_{c,s}$, the observed fraction of time the cell was occupied. The long-term term is
+\begin{equation}
+  \boxed{\,f_c(t)=\alpha\,P_{c,s(t)}(t)\,}
+  \label{eq:f}
+\end{equation}
+
+\begin{lemma}[Counter invariant]\label{lem:inv}
+At all times and for all $(c,s)$: $0\le\ndet_{c,s}\le\nobs_{c,s}$.
+\end{lemma}
+\begin{proof}
+Initially both are zero. The update~\eqref{eq:counters} adds $D_c[k]\le O_c[k]$ to the respective counters, and decay multiplies both by the same factor $\gamma\in(0,1]$. All three operations preserve the inequality. \qedhere
+\end{proof}
+
+\begin{lemma}[Bounds on $P$]\label{lem:P}
+For all $c,s,t$: $0<\bar P_c(t)<1$ and $0<P_{c,s}(t)<1$.
+\end{lemma}
+\begin{proof}
+By Lemma~\ref{lem:inv}, $\sum_{s'}\tndet_{c,s'}\le\sum_{s'}\tnobs_{c,s'}$. Hence the numerator of~\eqref{eq:Pbar} is at most $\sum\tnobs+m_0p_0<\sum\tnobs+m_0$ because $p_0<1$ and $m_0>0$, which gives $\bar P_c<1$. The numerator is at least $m_0p_0>0$, which gives $\bar P_c>0$. For~\eqref{eq:P}, $\tndet\le\tnobs$ and $\bar P_c<1$ give numerator $<\tnobs+m$, so $P_{c,s}<1$. Also numerator $\ge m\bar P_c>0$, so $P_{c,s}>0$. \qedhere
+\end{proof}
+
+Consequently $0<f_c<\alpha$. Because $P$ is a per-cell ratio, it does not shrink when the grid is refined, so $\alpha$ does not have to be retuned when $\Delta$ changes.
+
+\subsection{Why time slots: a motivating example}
+\begin{example}
+Consider a cell next to a packing station. Between 08:00 and 12:00 (4~h) a human is present 60\% of the time; during the other 20~h only 2\% of the time. A single all-day estimate learns
+\[
+  \frac{4\cdot0.60+20\cdot0.02}{24}\approx 0.12 .
+\]
+At the morning peak this underestimates the true value 0.60 fivefold; at night it overestimates the true value 0.02 sixfold. A one-day half-life makes it worse: just before 08:00 the recent data is entirely from the quiet night. With one $P_{c,s}$ per hour, each slot learns its own value, and a half-life of weeks keeps the daily pattern while still adapting after a change of shifts.
+\end{example}
+
+% =====================================================================
+\section{Short-term term \texorpdfstring{$g$}{g}: recency}
+% =====================================================================
+
+For each cell the server keeps $H_c\in\{0,1\}$ (a human has ever been detected in $c$) and the latest detection time
+\begin{equation}
+  \tlast_c\leftarrow\max\bigl(\tlast_c,\ \hat t_h\bigr)\quad\text{for every fused human }h\text{ in }c .
+\end{equation}
+With $\Delta t_c(t)=\max\bigl(0,\,t-\tlast_c\bigr)\ge 0$ and decay rate $\lambda=\ln 2/T_g$, define
+\begin{equation}
+  \boxed{\,g_c(t)=
+  \begin{cases}
+    0, & H_c=0 \ \text{(never seen)},\\[2pt]
+    \beta\,e^{-\lambda\,\Delta t_c(t)}, & H_c=1.
+  \end{cases}}
+  \label{eq:g}
+\end{equation}
+The test $H_c$ replaces the earlier test $P=0$, because $P>0$ always after smoothing (Lemma~\ref{lem:P}), and it keeps $g$ as an independent recency signal. A cell that has never contained a human has no recency risk, and a human in view right now ($\Delta t=0$) gives the maximum value $g=\beta$ regardless of how rarely the cell is visited.
+
+\begin{lemma}[Properties of $g$]\label{lem:g}
+(i) $0\le g_c(t)\le\beta$. (ii) $g_c$ is non-increasing in $t$ between detections and jumps back to $\beta$ at a detection. (iii) $g_c(\tlast_c+T_g)=\beta/2$. (iv) $g_c\ge\epsilon_g$ holds for a duration
+\[
+  \Delta t_{\epsilon}=T_g\,\log_2\!\frac{\beta}{\epsilon_g}\qquad(\epsilon_g<\beta).
+\]
+\end{lemma}
+\begin{proof}
+(i) and (ii) follow from $\Delta t\ge0$ and $\lambda>0$. (iii) $e^{-\lambda T_g}=e^{-\ln2}=1/2$. (iv) Solve $\beta e^{-\lambda\Delta t}=\epsilon_g$: $\Delta t=\tfrac1\lambda\ln\tfrac\beta{\epsilon_g}=T_g\log_2\tfrac{\beta}{\epsilon_g}$. \qedhere
+\end{proof}
+
+\begin{example}
+With $T_g=30$~s, $\beta=0.7$ and $\epsilon_g=0.05$: $\Delta t_\epsilon=30\log_2 14\approx114$~s. A sighting influences planning for about two minutes.
+\end{example}
+
+% =====================================================================
+\section{Combined risk map and its bound}
+% =====================================================================
+
+\subsection{Combination}
+With the weights constrained by
+\begin{equation}
+  \alpha>0,\quad\beta>0,\quad\boxed{\alpha+\beta=1},
+  \label{eq:weights}
+\end{equation}
+the raw risk is
+\begin{equation}
+  \boxed{\,\Rraw_c(t)=f_c(t)+g_c(t)=\alpha\,P_{c,s(t)}(t)+g_c(t)\,}
+  \label{eq:Rraw}
+\end{equation}
+
+\subsection{Spatial spread}
+Risk must not stop at the cell boundary. Let $\kappa(d)=\exp\!\bigl(-d^2/2\sigma^2\bigr)\in(0,1]$ and $\mathcal N_c=\{c':d_{cc'}\le r_s\}$ (default $r_s=3\sigma$), which contains $c$ itself. Define
+\begin{equation}
+  \boxed{\,R_c(t)=\max_{c'\in\mathcal N_c}\ \kappa(d_{cc'})\,\Rraw_{c'}(t)\,}
+  \label{eq:spread}
+\end{equation}
+A maximum is used instead of a sum so that the bound below is preserved.
+
+\begin{theorem}[Bounds on the risk map]\label{thm:R}
+Under~\eqref{eq:weights}, for all cells $c$ and times $t$:
+\begin{enumerate}[label=(\roman*),nosep]
+  \item $0<f_c<\alpha$ and $0\le g_c\le\beta$;
+  \item $0<\Rraw_c<\alpha+\beta=1$;
+  \item $\Rraw_c\le R_c<1$, hence $0<R_c<1$.
+\end{enumerate}
+\end{theorem}
+\begin{proof}
+(i) is Lemma~\ref{lem:P} multiplied by $\alpha$, together with Lemma~\ref{lem:g}(i). (ii) The lower bound follows from $f_c>0$, $g_c\ge0$. For the upper bound, $f_c<\alpha$ and $g_c\le\beta$ give $\Rraw_c<\alpha+\beta=1$. (iii) Every term $\kappa(d_{cc'})\Rraw_{c'}$ lies in $(0,1)$, so the maximum over the finite set $\mathcal N_c$ lies in $(0,1)$. Since $c\in\mathcal N_c$ and $\kappa(0)=1$, the maximum is at least $\Rraw_c$. \qedhere
+\end{proof}
+
+\begin{remark}
+In the first version of the model, $R=f+g$ with $\alpha,\beta\le1$ could reach $2$. The constraint $\alpha+\beta=1$ makes $R$ a convex combination of $P$ and the recency indicator, and Theorem~\ref{thm:R} is the corrected bound. With smoothing, $R$ never equals exactly $0$ or $1$. If a closed interval is preferred in the report, write $0\le R\le1$.
+\end{remark}
+
+\begin{remark}[Choice of weights]
+A human in view now in a rarely visited cell gives $R\approx\beta$ (since $f\approx\alpha P$ is small). A large $\beta$ (e.g.\ $\beta=0.7$, $\alpha=0.3$) therefore makes ``a human is here now'' dominate. Typical values of $P$ are small (occupancy fractions), so if $f$ turns out too weak in practice, an optional normalisation $\hat P=P/(P+P_{\mathrm{ref}})\in(0,1)$ may replace $P$ in~\eqref{eq:f}. All bounds above still hold.
+\end{remark}
+
+% =====================================================================
+\section{Planner integration}
+% =====================================================================
+
+\subsection{Edge cost}
+The planning graph is the 8-connected grid of free cells. A directed edge $e=(c\to c')$ has length $d_e\in\{\Delta,\sqrt2\Delta\}$. Its cost is
+\begin{equation}
+  \boxed{\,w_e(t)=d_e\bigl(1+w\,\bar R_e(t)\bigr),\qquad
+  \bar R_e=\tfrac12\bigl(R_c+R_{c'}\bigr),\quad w\ge0\,}
+  \label{eq:cost}
+\end{equation}
+so $d_e\le w_e\le d_e(1+w)$. The risk exposure of a path $\pi$ is $J_{\mathrm{risk}}(\pi)=\sum_{e\in\pi}\bar R_e\,d_e$, which is also used as an evaluation metric.
+
+\textbf{Hard keep-out zone.} Let $\tau_{\mathrm{vis}}$ be a short visibility time (default 1~s). The keep-out set is
+\begin{equation}
+  \mathcal K(t)=\bigl\{c:\ \exists\,h\ \text{with}\ t-\hat t_h\le\tau_{\mathrm{vis}}\ \text{and}\ \lVert\bm p_c-\hat{\bm p}_h\rVert\le r_{\mathrm{keep}}\bigr\}.
+\end{equation}
+Edges entering $\mathcal K(t)$ are removed. If no path exists, the robot stops and waits instead of driving through the human.
+
+\begin{proposition}[A* remains correct]\label{prop:astar}
+Let $h(c)$ be the octile distance from $c$ to the goal on the free grid. Under the cost~\eqref{eq:cost}, $h$ is admissible and consistent, so A* returns a minimum-cost path.
+\end{proposition}
+\begin{proof}
+Since $w_e\ge d_e$, the cost of any path is at least its length, which is at least the octile distance, so $h$ is admissible. For an edge $e=(c\to c')$ the octile distance satisfies $h(c)\le d_e+h(c')\le w_e+h(c')$, which is consistency. Removing edges (keep-out) does not affect these inequalities. \qedhere
+\end{proof}
+
+\subsection{Choosing the weight $w$}
+Compare a straight path of length $L$ through a region of risk $R$ with a risk-free detour of length $\rho L$. The straight path costs about $L(1+wR)$ and the detour $\rho L$, so the detour is preferred if and only if $\rho<1+wR$. To accept detours up to a ratio $\rho_{\max}$ around a region of reference risk $R_{\mathrm{ref}}$, choose
+\begin{equation}
+  w=\frac{\rho_{\max}-1}{R_{\mathrm{ref}}}.
+\end{equation}
+For example $\rho_{\max}=3$ and $R_{\mathrm{ref}}=0.5$ give $w=4$.
+
+\subsection{Replanning rule}
+To avoid jitter, replan only if (a) the keep-out set $\mathcal K$ intersects the current path, (b) the maximum of $\bar R_e$ along the remaining path changes by more than $\delta_R$, or (c) a minimum period $T_{\mathrm{replan}}$ has passed.
+
+% =====================================================================
+\section{Version 2: map of dynamics (direction-aware extension)}
+% =====================================================================
+
+v2 adds a direction summary to every (cell, slot) pair. The log of $(\psi,v,\mathrm{id})$ collected in v1 is sufficient to build it offline.
+
+\subsection{Direction histogram}
+Use $B$ direction bins (default $B=8$) with centres $\phi_b=2\pi(b-1)/B$. Only \emph{moving} humans (speed $v\ge v_{\min}$) contribute. The histogram $h_{c,s}(b)$ uses the same bin counting, update rule and decay factor $\gamma$ as the counters in Section~5, giving effective counts $\tilde h_{c,s}(b)$. With a smoothing constant $\epsilon_q>0$,
+\begin{equation}
+  q_{c,s}(b)=\frac{\tilde h_{c,s}(b)+\epsilon_q}{\sum_{b'}\tilde h_{c,s}(b')+B\,\epsilon_q},\qquad\sum_b q_{c,s}(b)=1 .
+\end{equation}
+With no data, $q$ is uniform.
+
+\subsection{Opposition factor}
+For a robot moving with heading $\theta$ in cell $c$ at slot $s$,
+\begin{equation}
+  A_{c,s}(\theta)=\sum_{b=1}^{B}q_{c,s}(b)\,\frac{1-\cos(\theta-\phi_b)}{2}\ \in[0,1].
+\end{equation}
+Each term is $0$ for the same direction, $1/2$ for crossing, and $1$ for head-on motion. $A$ is the expected opposition between the robot and the typical human flow in that cell. With no flow data, $A=1/2$ (neutral).
+
+\subsection{Direction-aware risk}
+For a constant $\kappa_d\in[0,1]$ define
+\begin{equation}
+  \boxed{\,\Rdir_c(t,\theta)=R_c(t)+\kappa_d\,A_{c,s(t)}(\theta)\,R_c(t)\bigl(1-R_c(t)\bigr)\,}
+  \label{eq:Rdir}
+\end{equation}
+
+\begin{proposition}[Bounds of the direction-aware risk]\label{prop:dir}
+For all $c,t,\theta$: $R_c\le\Rdir_c<1$, and $\Rdir_c$ is non-decreasing in $A$ (the more head-on, the higher the risk).
+\end{proposition}
+\begin{proof}
+The added term is non-negative since $A\ge0$, $R_c\in(0,1)$, $\kappa_d\ge0$, so $\Rdir_c\ge R_c$. Since $A\le1$ and $\kappa_d\le1$, $\Rdir_c\le R_c+R_c(1-R_c)=1-(1-R_c)^2<1$ because $R_c>0$. Monotonicity in $A$ is immediate because $R_c(1-R_c)>0$. \qedhere
+\end{proof}
+
+This form replaces the clipped product $\min\{1,R(1+\kappa A)\}$ by a smooth expression that keeps the bound without clipping.
+
+\subsection{Directed planning graph}
+Replace $\bar R_e$ in~\eqref{eq:cost} by
+\begin{equation}
+  \bar R^{\mathrm{dir}}_e=\tfrac12\bigl(\Rdir_c(t,\theta_e)+\Rdir_{c'}(t,\theta_e)\bigr),
+\end{equation}
+where $\theta_e$ is the heading of edge $e$. The edges $c\to c'$ and $c'\to c$ now have different costs, so the graph is directed. Since $w_e\ge d_e$ still holds, Proposition~\ref{prop:astar} applies unchanged.
+
+\subsection{Relation to existing work and future extension}
+The direction histogram is a lightweight version of the flow models in CLiFF-map and STeF-map, and the slot-based occupancy is a simple version of the periodic modelling in FreMEn. % TODO: add the exact references (Kucner et al.; Vintr et al.; Krajnik et al.) after checking titles and years.
+The contribution of this work is a lightweight, multi-robot, planner-oriented risk map for real-time warehouse use. A natural next step (not part of v1 or v2) is predictive recency: shifting the mass of $g$ along the learned flow $q_{c,s}$, so that the map warns about where a person is heading and not only where they were.
+
+% =====================================================================
+\section{Algorithm summary}
+% =====================================================================
+
+\begin{algorithm}[ht]
+\caption{Server update for one time bin $k$ (time $t_k$, slot $s=s(t_k)$)}
+\begin{algorithmic}[1]
+\State Receive detections and footprints from all robots; discard detections with $\varsigma<\varsigma_{\min}$.
+\State Fuse across robots with gate~\eqref{eq:gate}; obtain humans $\{(\hat{\bm p}_h,\hat t_h)\}$.
+\For{each cell $c$ covered by at least one footprint}
+  \State $O_c\leftarrow1$;\quad $D_c\leftarrow\1\{\exists h:\hat{\bm p}_h\in c\}$
+  \State Decay stored counters (and, in v2, the histogram) to time $t_k$ with factor $\gamma(t_k-u_{c,s})$
+  \State $\nobs_{c,s}\mathrel{+}=O_c$;\quad $\ndet_{c,s}\mathrel{+}=D_c$;\quad $u_{c,s}\leftarrow t_k$
+  \If{$D_c=1$}
+    \State $H_c\leftarrow1$;\quad $\tlast_c\leftarrow\max(\tlast_c,\hat t_h)$ for the humans in $c$
+    \State (v2) for each moving human, increment $h_{c,s}(b)$ for its heading bin $b$
+  \EndIf
+\EndFor
+\State Compute $P_{c,s}$ by~\eqref{eq:Pbar}--\eqref{eq:P}, $f_c$ by~\eqref{eq:f}, $g_c$ by~\eqref{eq:g}, $\Rraw_c$ by~\eqref{eq:Rraw}, and $R_c$ by~\eqref{eq:spread} (for changed regions).
+\State Broadcast the fast layer (recency $g$, keep-out set $\mathcal K$) every bin, and the slow layer ($P_{c,s}$ changes) every $T_{\mathrm{slow}}$.
+\end{algorithmic}
+\end{algorithm}
+
+\begin{algorithm}[ht]
+\caption{Robot-side planning step}
+\begin{algorithmic}[1]
+\State Use the latest local copy of the map; if its age exceeds $T_{\mathrm{stale}}$, slow down and rely on onboard avoidance.
+\State Build edge costs by~\eqref{eq:cost} (v2: direction-aware version), remove edges into $\mathcal K(t)$.
+\State Run A* with the octile heuristic; follow the path.
+\State Replan if the rule of Section~8.3 triggers.
+\end{algorithmic}
+\end{algorithm}
+
+% =====================================================================
+\section{Parameters and validation plan}\label{sec:params}
+% =====================================================================
+
+\begin{table}[ht]
+\centering
+\small
+\begin{tabular}{@{}p{1.9cm}p{6.3cm}p{2.6cm}p{3cm}@{}}
+\toprule
+Symbol & Meaning & Starting value & How to choose \\
+\midrule
+$\Delta$ & cell size & 0.5 m & about the robot footprint \\
+$\tau$ & time-bin length & 1 s & sensor rate \\
+$S$ & number of time slots & 24 (hourly) & warehouse shifts \\
+$\alpha,\beta$ & weights, $\alpha+\beta=1$ & 0.3, 0.7 & sensitivity test \\
+$T_g$ & half-life of $g$ & 30 s & $\lambda=\ln2/T_g$; typical human dwell \\
+$T_f$ & half-life of counters & 14 days & how fast shifts change \\
+$p_0$ & prior risk & 0.05 & small, mildly cautious \\
+$m_0,m$ & prior strengths & 600 bins (10 min) & sensitivity test \\
+$\sigma,\ r_s$ & spread width, radius & 0.75 m, $3\sigma$ & proxemics, robot size \\
+$w$ & risk weight in cost & 4--10 & $w=(\rho_{\max}-1)/R_{\mathrm{ref}}$ \\
+$\tau_{\mathrm{vis}},\,r_{\mathrm{keep}}$ & keep-out time and radius & 1 s, 1 m & safety standard, braking distance \\
+$d_0,\,\tau_g,\,\varsigma_{\min}$ & association gate, confidence & 0.5 m, 0.3 s, 0.5 & detector accuracy \\
+$f_{\mathrm{fast}}$ & fast-layer rate & $\ge v_h/\Delta$ (5--10 Hz) & Section~4.5 \\
+$T_{\mathrm{slow}},\,T_{\mathrm{stale}}$ & slow-layer period, stale limit & 30 s, 2 s & network quality \\
+$B,\,v_{\min}$ & (v2) direction bins, moving threshold & 8, 0.2 m/s & data density \\
+$\kappa_d,\,\epsilon_q$ & (v2) direction weight, smoothing & 0.5, 1 & sensitivity test \\
+\bottomrule
+\end{tabular}
+\caption{Parameters and suggested starting values. These are starting points, to be fixed by the sensitivity analysis below.}
+\end{table}
+
+\textbf{Validation.} Use a warehouse simulation with human agents that follow shift schedules.
+\begin{enumerate}[nosep]
+  \item \textbf{Baselines:} shortest path; static costmap; distance-to-human cost only; the proposed model.
+  \item \textbf{Metrics:} minimum human distance, number of near misses (e.g.\ below 1~m), extra path length, risk exposure $J_{\mathrm{risk}}$, throughput, planning time.
+  \item \textbf{Ablations:} $f$ only; $g$ only; $f+g$; with and without spatial spread; single $P$ versus time-slot $P_{c,s}$.
+  \item \textbf{Behaviour change:} move the busy period from morning to afternoon midway, and plot the risk error of a peak-hour cell over time (single $P$ with a one-day half-life versus the slot model with $T_f=14$ days).
+  \item \textbf{Multi-robot:} 1, 2 and 4 robots; clock offsets of 0, 50 and 200~ms; communication delay and dropout, to show the benefit of sharing and the robustness of the fusion.
+  \item \textbf{Sensitivity:} sweep $\alpha$ (with $\beta=1-\alpha$), $T_g$, $T_f$, $\sigma$ and $w$.
+  \item \textbf{v2:} the same simulation with the direction-aware cost, compared with v1.
+\end{enumerate}
+
+% =====================================================================
+\section{Summary of the final equations}
+% =====================================================================
+
+\begin{align}
+  P_{c,s}(t) &= \frac{\tndet_{c,s}(t)+m\,\bar P_c(t)}{\tnobs_{c,s}(t)+m}, &
+  \bar P_c(t) &= \frac{\sum_{s'}\tndet_{c,s'}(t)+m_0p_0}{\sum_{s'}\tnobs_{c,s'}(t)+m_0},\\[4pt]
+  f_c(t) &= \alpha\,P_{c,s(t)}(t), &
+  g_c(t) &= H_c\,\beta\,e^{-\lambda\,\max(0,\,t-\tlast_c)},\\[4pt]
+  \Rraw_c(t) &= f_c(t)+g_c(t), \quad \alpha+\beta=1, &
+  R_c(t) &= \max_{c'\in\mathcal N_c}\kappa(d_{cc'})\,\Rraw_{c'}(t),\\[4pt]
+  \Rdir_c &= R_c+\kappa_d A_{c,s}(\theta)R_c(1-R_c), &
+  w_e(t) &= d_e\bigl(1+w\,\bar R^{\mathrm{dir}}_e(t)\bigr).
+\end{align}
+with the guaranteed bounds $0<P<1$, $0<f<\alpha$, $0\le g\le\beta$, $0<\Rraw<1$, $\Rraw\le R<1$, $R\le\Rdir<1$ and $d_e\le w_e\le d_e(1+w)$. For v1, use $\bar R_e$ in place of $\bar R^{\mathrm{dir}}_e$.
+
+\end{document}

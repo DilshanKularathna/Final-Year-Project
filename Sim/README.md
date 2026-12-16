@@ -333,7 +333,8 @@ Press **ESC** or close the window to exit.
 ### MCDA Robot Decisions
 
 The coordinator uses the MCDA safety, urgency, and traffic agents to control
-active robots. It evaluates stopping, slowing to 0.4 m/s, and taking an
+active robots. It evaluates stopping, slowing to 65% of the configured
+nominal speed, and taking an
 available alternate route. Distances and speeds are converted using the
 simulation's 80 pixels-per-metre scale and 60 FPS rate. The Map of Dynamics
 risk values sampled along each candidate route reduce that route's safety

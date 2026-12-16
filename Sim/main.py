@@ -25,6 +25,7 @@ from environment import Warehouse
 from human import HumanWorker
 from robot import SmorphiRobot
 from coordinator import Coordinator
+from decision_graph import DecisionGraphWindow
 
 
 def _draw_proxemic_zones(surface, human):
@@ -112,6 +113,7 @@ def main():
                 break
 
     coordinator = Coordinator(warehouse, robots, humans)
+    decision_graph = DecisionGraphWindow()
 
     # ── MoD initialisation (feature-flagged) ─────────────────────────────
     mod_enabled = MAP_OF_DYNAMICS.get("enabled", False)
@@ -175,6 +177,7 @@ def main():
     while running:
         # ── events ───────────────────────────────────────────────────────
         for event in pygame.event.get():
+            decision_graph.handle_event(event)
             if event.type == pygame.QUIT:
                 running = False
             elif event.type == pygame.KEYDOWN:
@@ -188,6 +191,8 @@ def main():
                     coordinator.set_scenario("blocked_detour")
                 elif event.key == pygame.K_F4:
                     coordinator.set_scenario(None)
+                elif event.key == pygame.K_g and decision_graph.closed:
+                    decision_graph = DecisionGraphWindow()
                 # MoD keyboard controls
                 elif mod_overlay is not None:
                     mod_overlay.handle_key(event.key, sim_time_s, screen)
@@ -246,12 +251,14 @@ def main():
         for robot in robots:
             robot.draw(screen)
         _draw_hud(screen, clock, robots, humans, frame, coordinator.scenario)
+        decision_graph.draw(robots, coordinator)
 
         pygame.display.flip()
         clock.tick(FPS)
         frame += 1
         sim_time_s += dt
 
+    decision_graph.close()
     pygame.quit()
     sys.exit()
 

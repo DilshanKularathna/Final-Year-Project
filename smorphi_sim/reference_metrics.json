@@ -1,0 +1,16 @@
+﻿{
+    "run_type":  "unchanged_auction_reference",
+    "command":  "py -3.13 main.py --duration 60 --seed 7",
+    "allocator":  "auction",
+    "seed":  7,
+    "duration_seconds":  60,
+    "legacy_metrics":  {
+                           "simulated_seconds":  "60.0",
+                           "warehouse_deliveries_completed":  "3",
+                           "throughput_tasks_per_min":  "3.0",
+                           "human_requests_handled":  "1",
+                           "mean_request_wait_seconds":  "7.848",
+                           "max_request_wait_seconds":  "7.848",
+                           "minimum_human_robot_distance_m":  "0.9"
+                       }
+}

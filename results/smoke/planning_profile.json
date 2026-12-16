@@ -1,0 +1,50 @@
+[
+  {
+    "layout": "aisles",
+    "planner": "shortest",
+    "planning_time_mean_s": 0.000625400000353693,
+    "seed": 17
+  },
+  {
+    "layout": "aisles",
+    "planner": "static",
+    "planning_time_mean_s": 0.0010605673913667724,
+    "seed": 17
+  },
+  {
+    "layout": "aisles",
+    "planner": "visible_human",
+    "planning_time_mean_s": 0.000576060000094003,
+    "seed": 17
+  },
+  {
+    "layout": "aisles",
+    "planner": "single_slot",
+    "planning_time_mean_s": 0.0003600724139269214,
+    "seed": 17
+  },
+  {
+    "layout": "aisles",
+    "planner": "proposed_f",
+    "planning_time_mean_s": 0.0005726833339091778,
+    "seed": 17
+  },
+  {
+    "layout": "aisles",
+    "planner": "proposed_g",
+    "planning_time_mean_s": 0.0004935400000249501,
+    "seed": 17
+  },
+  {
+    "layout": "aisles",
+    "planner": "proposed_full",
+    "planning_time_mean_s": 0.0006539833332984321,
+    "seed": 17
+  },
+  {
+    "layout": "aisles",
+    "planner": "proposed_no_spread",
+    "planning_time_mean_s": 0.0008176499995897757,
+    "seed": 17
+  }
+]

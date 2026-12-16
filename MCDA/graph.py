@@ -16,6 +16,8 @@ class WarehouseDecisionGraph:
         self.weights = weights or CriteriaWeights()
         self.arbiter = MCDMArbiterNode(self.weights)
         self.agents: List[BaseEvaluatorAgent] = []
+        self.last_evaluations: List[ActionEvaluation] = []
+        self.last_context: EnvironmentContext = None
 
     def register_agent(self, agent: BaseEvaluatorAgent) -> None:
         """Registers a new evaluation node into the graph dynamically."""
@@ -51,6 +53,8 @@ class WarehouseDecisionGraph:
         winning_eval = self.arbiter.compute_composite_scores(
             actions, evaluations
         )
+        self.last_evaluations = evaluations
+        self.last_context = context
 
         # Step 3: Log decision output
         if log:

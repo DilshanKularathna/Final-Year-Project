@@ -1,0 +1,181 @@
+<mujoco model="smorphi_human_warehouse">
+  <compiler angle="degree" coordinate="local"/>
+  <option timestep="0.002" gravity="0 0 -9.81" integrator="implicitfast"/>
+
+  <visual>
+    <headlight diffuse="0.6 0.6 0.6" ambient="0.35 0.35 0.35" specular="0 0 0"/>
+    <rgba haze="0.15 0.25 0.35 1"/>
+    <global azimuth="135" elevation="-45"/>
+  </visual>
+
+  <asset>
+    <texture type="skybox" builtin="gradient" rgb1="0.3 0.5 0.7" rgb2="0 0 0" width="512" height="3072"/>
+    <texture name="grid" type="2d" builtin="checker" width="512" height="512" rgb1="0.18 0.19 0.22" rgb2="0.24 0.25 0.28"/>
+    <material name="floor_mat" texture="grid" texrepeat="20 20" reflectance="0.05"/>
+    <material name="wall_mat" rgba="0.45 0.48 0.52 1"/>
+    <material name="rack_mat" rgba="0.25 0.32 0.45 1"/>
+    <material name="box_mat" rgba="0.76 0.60 0.42 1"/>
+    <material name="zone_green" rgba="0.15 0.75 0.35 0.4"/>
+    <material name="r1_orange" rgba="0.90 0.45 0.15 1"/>
+    <material name="r1_blue" rgba="0.15 0.45 0.85 1"/>
+    <material name="r2_purple" rgba="0.55 0.25 0.80 1"/>
+    <material name="r2_teal" rgba="0.15 0.70 0.65 1"/>
+    <material name="r3_gold" rgba="0.92 0.68 0.12 1"/>
+    <material name="r3_green" rgba="0.18 0.60 0.28 1"/>
+    <material name="hinge_dark" rgba="0.2 0.2 0.2 1"/>
+    <material name="wheel_mat" rgba="0.08 0.08 0.08 1"/>
+    <material name="human_vest" rgba="0.95 0.85 0.10 1"/>
+    <material name="human_pants" rgba="0.15 0.20 0.35 1"/>
+    <material name="human_skin" rgba="0.85 0.68 0.55 1"/>
+  </asset>
+
+  <default>
+    <geom friction="0.02 0.005 0.0001" condim="3" margin="0.001"/>
+    <joint damping="1.5" armature="0.05"/>
+    <default class="static_obstacle">
+      <geom contype="1" conaffinity="2" friction="0.5 0.01 0.001"/>
+    </default>
+  </default>
+
+  <worldbody>
+    <light pos="0 0 6" dir="0 0 -1" directional="true"/>
+    <geom name="floor" type="plane" size="6 6 0.1" material="floor_mat" contype="1" conaffinity="1"/>
+
+    <!-- ==================== WAREHOUSE WALLS (8m x 8m) ==================== -->
+    <body name="warehouse_walls" pos="0 0 0">
+      <geom name="wall_north" class="static_obstacle" type="box" pos="0 4.0 0.5" size="4.1 0.1 0.5" material="wall_mat"/>
+      <geom name="wall_south" class="static_obstacle" type="box" pos="0 -4.0 0.5" size="4.1 0.1 0.5" material="wall_mat"/>
+      <geom name="wall_east"  class="static_obstacle" type="box" pos="4.0 0 0.5" size="0.1 4.0 0.5" material="wall_mat"/>
+      <geom name="wall_west"  class="static_obstacle" type="box" pos="-4.0 0 0.5" size="0.1 4.0 0.5" material="wall_mat"/>
+    </body>
+
+    <!-- ==================== STORAGE RACKS & NARROW AISLE ==================== -->
+    <body name="rack_A" pos="-1.2 0.6 0">
+      <geom name="rack_A_base" class="static_obstacle" type="box" pos="0 0 0.4" size="1.0 0.35 0.4" material="rack_mat"/>
+      <geom name="rack_A_box1" type="box" pos="-0.4 0 0.9" size="0.2 0.2 0.1" material="box_mat" contype="0" conaffinity="0"/>
+      <geom name="rack_A_box2" type="box" pos="0.3 0 0.9" size="0.25 0.2 0.12" material="box_mat" contype="0" conaffinity="0"/>
+    </body>
+
+    <body name="rack_B" pos="-1.2 -0.42 0">
+      <geom name="rack_B_base" class="static_obstacle" type="box" pos="0 0 0.4" size="1.0 0.35 0.4" material="rack_mat"/>
+      <geom name="rack_B_box1" type="box" pos="0.0 0 0.9" size="0.3 0.2 0.1" material="box_mat" contype="0" conaffinity="0"/>
+    </body>
+
+    <!-- Rack C (East side storage) -->
+    <body name="rack_C" pos="1.8 1.2 0">
+      <geom name="rack_C_base" class="static_obstacle" type="box" pos="0 0 0.4" size="0.4 1.2 0.4" material="rack_mat"/>
+    </body>
+
+    <!-- Human Packing / Request Station (Green floor zone) -->
+    <geom name="packing_zone" type="box" pos="2.2 -2.2 0.002" size="0.8 0.8 0.002" material="zone_green" contype="0" conaffinity="0"/>
+
+    <!-- ==================== HUMAN WORKER ==================== -->
+    <body name="human_worker" pos="0.5 -1.5 0.01">
+      <joint name="human_x" type="slide" axis="1 0 0" damping="2.0"/>
+      <joint name="human_y" type="slide" axis="0 1 0" damping="2.0"/>
+      <joint name="human_yaw" type="hinge" axis="0 0 1" damping="2.0"/>
+      <!-- Planner enforces human clearance; non-contact legs avoid floor friction locking the slide joints. -->
+      <geom name="h_leg_l" type="capsule" fromto="-0.08 0 0.05 -0.08 0 0.85" size="0.06" material="human_pants" mass="5" contype="0" conaffinity="0"/>
+      <geom name="h_leg_r" type="capsule" fromto="0.08 0 0.05 0.08 0 0.85" size="0.06" material="human_pants" mass="5" contype="0" conaffinity="0"/>
+      <geom name="h_torso" type="capsule" fromto="0 0 0.88 0 0 1.42" size="0.15" material="human_vest" mass="10"/>
+      <geom name="h_arm_l" type="capsule" fromto="-0.20 0 1.38 -0.22 0.15 0.95" size="0.045" material="human_skin" contype="0" conaffinity="0"/>
+      <geom name="h_arm_r" type="capsule" fromto="0.20 0 1.38 0.22 0.15 0.95" size="0.045" material="human_skin" contype="0" conaffinity="0"/>
+      <geom name="h_head" type="sphere" pos="0 0 1.62" size="0.11" material="human_skin" contype="0" conaffinity="0"/>
+      <geom name="h_gaze" type="box" pos="0 0.11 1.62" size="0.04 0.03 0.02" rgba="0.1 0.1 0.1 1" contype="0" conaffinity="0"/>
+    </body>
+
+    <!-- ==================== SMORPHI SINGLE ROBOT 1 (Orange/Blue) ==================== -->
+    <body name="r1_single" pos="-2.8 0.09 0">
+      <joint name="r1_x" type="slide" axis="1 0 0" damping="8.0"/>
+      <joint name="r1_y" type="slide" axis="0 1 0" damping="8.0"/>
+      <joint name="r1_yaw" type="hinge" axis="0 0 1" damping="2.0"/>
+      <geom name="r1_single_chassis" type="box" pos="0 0 0.07" size="0.085 0.085 0.035" mass="1.8" material="r1_orange" contype="3" conaffinity="3"/>
+      <geom name="r1_lower_deck" type="box" pos="0 0 0.115" size="0.085 0.085 0.006" mass="0" material="r1_blue" contype="0" conaffinity="0"/>
+      <geom name="r1_electronics" type="box" pos="0 0 0.15" size="0.06 0.06 0.029" mass="0" material="r1_blue" contype="0" conaffinity="0"/>
+      <geom name="r1_upper_deck" type="box" pos="0 0 0.185" size="0.085 0.085 0.006" mass="0" material="r1_blue" contype="0" conaffinity="0"/>
+      <geom name="r1_top_unit" type="box" pos="0 0 0.2" size="0.04 0.04 0.01" mass="0" material="r1_orange" contype="0" conaffinity="0"/>
+      <geom name="r1_front" type="box" pos="0.07 0 0.11" size="0.015 0.05 0.005" rgba="1 1 1 1" contype="0" conaffinity="0"/>
+      <geom name="r1_wheel_fl" type="cylinder" pos="0.05925 0.035 0.03" size="0.03 0.012" quat="0.707107 0.707107 0 0" mass="0" material="wheel_mat" contype="0" conaffinity="0"/>
+      <geom name="r1_wheel_fr" type="cylinder" pos="0.05925 -0.035 0.03" size="0.03 0.012" quat="0.707107 0.707107 0 0" mass="0" material="wheel_mat" contype="0" conaffinity="0"/>
+      <geom name="r1_wheel_rl" type="cylinder" pos="-0.05925 0.035 0.03" size="0.03 0.012" quat="0.707107 0.707107 0 0" mass="0" material="wheel_mat" contype="0" conaffinity="0"/>
+      <geom name="r1_wheel_rr" type="cylinder" pos="-0.05925 -0.035 0.03" size="0.03 0.012" quat="0.707107 0.707107 0 0" mass="0" material="wheel_mat" contype="0" conaffinity="0"/>
+      <site name="r1_lidar_f" pos="0.085 0 0.12" euler="0 90 0" size="0.01"/>
+      <site name="r1_lidar_l" pos="0 0.085 0.12" euler="-90 0 0" size="0.01"/>
+      <site name="r1_lidar_r" pos="0 -0.085 0.12" euler="90 0 0" size="0.01"/>
+    </body>
+
+    <!-- ==================== SMORPHI SINGLE ROBOT 2 (Purple/Teal) ==================== -->
+    <body name="r2_single" pos="1.0 -2.5 0">
+      <joint name="r2_x" type="slide" axis="1 0 0" damping="8.0"/>
+      <joint name="r2_y" type="slide" axis="0 1 0" damping="8.0"/>
+      <joint name="r2_yaw" type="hinge" axis="0 0 1" damping="2.0"/>
+      <geom name="r2_single_chassis" type="box" pos="0 0 0.07" size="0.085 0.085 0.035" mass="1.8" material="r2_purple" contype="3" conaffinity="3"/>
+      <geom name="r2_lower_deck" type="box" pos="0 0 0.115" size="0.085 0.085 0.006" mass="0" material="r2_teal" contype="0" conaffinity="0"/>
+      <geom name="r2_electronics" type="box" pos="0 0 0.15" size="0.06 0.06 0.029" mass="0" material="r2_teal" contype="0" conaffinity="0"/>
+      <geom name="r2_upper_deck" type="box" pos="0 0 0.185" size="0.085 0.085 0.006" mass="0" material="r2_teal" contype="0" conaffinity="0"/>
+      <geom name="r2_top_unit" type="box" pos="0 0 0.2" size="0.04 0.04 0.01" mass="0" material="r2_purple" contype="0" conaffinity="0"/>
+      <geom name="r2_front" type="box" pos="0.07 0 0.11" size="0.015 0.05 0.005" rgba="1 1 1 1" contype="0" conaffinity="0"/>
+      <geom name="r2_wheel_fl" type="cylinder" pos="0.05925 0.035 0.03" size="0.03 0.012" quat="0.707107 0.707107 0 0" mass="0" material="wheel_mat" contype="0" conaffinity="0"/>
+      <geom name="r2_wheel_fr" type="cylinder" pos="0.05925 -0.035 0.03" size="0.03 0.012" quat="0.707107 0.707107 0 0" mass="0" material="wheel_mat" contype="0" conaffinity="0"/>
+      <geom name="r2_wheel_rl" type="cylinder" pos="-0.05925 0.035 0.03" size="0.03 0.012" quat="0.707107 0.707107 0 0" mass="0" material="wheel_mat" contype="0" conaffinity="0"/>
+      <geom name="r2_wheel_rr" type="cylinder" pos="-0.05925 -0.035 0.03" size="0.03 0.012" quat="0.707107 0.707107 0 0" mass="0" material="wheel_mat" contype="0" conaffinity="0"/>
+      <site name="r2_lidar_f" pos="0.085 0 0.12" euler="0 90 0" size="0.01"/>
+      <site name="r2_lidar_l" pos="0 0.085 0.12" euler="-90 0 0" size="0.01"/>
+      <site name="r2_lidar_r" pos="0 -0.085 0.12" euler="90 0 0" size="0.01"/>
+    </body>
+
+    <!-- ==================== SMORPHI SINGLE ROBOT 3 (Gold/Green) ==================== -->
+    <body name="r3_single" pos="2.8 2.8 0">
+      <joint name="r3_x" type="slide" axis="1 0 0" damping="8.0"/>
+      <joint name="r3_y" type="slide" axis="0 1 0" damping="8.0"/>
+      <joint name="r3_yaw" type="hinge" axis="0 0 1" damping="2.0"/>
+      <geom name="r3_single_chassis" type="box" pos="0 0 0.07" size="0.085 0.085 0.035" mass="1.8" material="r3_gold" contype="3" conaffinity="3"/>
+      <geom name="r3_lower_deck" type="box" pos="0 0 0.115" size="0.085 0.085 0.006" mass="0" material="r3_green" contype="0" conaffinity="0"/>
+      <geom name="r3_electronics" type="box" pos="0 0 0.15" size="0.06 0.06 0.029" mass="0" material="r3_green" contype="0" conaffinity="0"/>
+      <geom name="r3_upper_deck" type="box" pos="0 0 0.185" size="0.085 0.085 0.006" mass="0" material="r3_green" contype="0" conaffinity="0"/>
+      <geom name="r3_top_unit" type="box" pos="0 0 0.2" size="0.04 0.04 0.01" mass="0" material="r3_gold" contype="0" conaffinity="0"/>
+      <geom name="r3_front" type="box" pos="0.07 0 0.11" size="0.015 0.05 0.005" rgba="1 1 1 1" contype="0" conaffinity="0"/>
+      <geom name="r3_wheel_fl" type="cylinder" pos="0.05925 0.035 0.03" size="0.03 0.012" quat="0.707107 0.707107 0 0" mass="0" material="wheel_mat" contype="0" conaffinity="0"/>
+      <geom name="r3_wheel_fr" type="cylinder" pos="0.05925 -0.035 0.03" size="0.03 0.012" quat="0.707107 0.707107 0 0" mass="0" material="wheel_mat" contype="0" conaffinity="0"/>
+      <geom name="r3_wheel_rl" type="cylinder" pos="-0.05925 0.035 0.03" size="0.03 0.012" quat="0.707107 0.707107 0 0" mass="0" material="wheel_mat" contype="0" conaffinity="0"/>
+      <geom name="r3_wheel_rr" type="cylinder" pos="-0.05925 -0.035 0.03" size="0.03 0.012" quat="0.707107 0.707107 0 0" mass="0" material="wheel_mat" contype="0" conaffinity="0"/>
+      <site name="r3_lidar_f" pos="0.085 0 0.12" euler="0 90 0" size="0.01"/>
+      <site name="r3_lidar_l" pos="0 0.085 0.12" euler="-90 0 0" size="0.01"/>
+      <site name="r3_lidar_r" pos="0 -0.085 0.12" euler="90 0 0" size="0.01"/>
+    </body>
+  </worldbody>
+
+  <sensor>
+    <rangefinder name="r1_dist_front" site="r1_lidar_f" cutoff="3.0"/>
+    <rangefinder name="r1_dist_left"  site="r1_lidar_l" cutoff="3.0"/>
+    <rangefinder name="r1_dist_right" site="r1_lidar_r" cutoff="3.0"/>
+    <rangefinder name="r2_dist_front" site="r2_lidar_f" cutoff="3.0"/>
+    <rangefinder name="r2_dist_left" site="r2_lidar_l" cutoff="3.0"/>
+    <rangefinder name="r2_dist_right" site="r2_lidar_r" cutoff="3.0"/>
+    <rangefinder name="r3_dist_front" site="r3_lidar_f" cutoff="3.0"/>
+    <rangefinder name="r3_dist_left" site="r3_lidar_l" cutoff="3.0"/>
+    <rangefinder name="r3_dist_right" site="r3_lidar_r" cutoff="3.0"/>
+  </sensor>
+
+  <actuator>
+    <!-- Human Worker Movement Controls -->
+    <velocity name="human_vx" joint="human_x" kv="250" ctrlrange="-1.2 1.2"/>
+    <velocity name="human_vy" joint="human_y" kv="250" ctrlrange="-1.2 1.2"/>
+    <velocity name="human_turn" joint="human_yaw" kv="250" ctrlrange="-2.0 2.0"/>
+
+    <!-- Robot 1 Controls -->
+    <velocity name="r1_vx" joint="r1_x" kv="15" ctrlrange="-1.1 1.1"/>
+    <velocity name="r1_vy" joint="r1_y" kv="15" ctrlrange="-1.1 1.1"/>
+    <velocity name="r1_turn" joint="r1_yaw" kv="3" ctrlrange="-2.12 2.12"/>
+
+    <!-- Robot 2 Controls -->
+    <velocity name="r2_vx" joint="r2_x" kv="15" ctrlrange="-1.1 1.1"/>
+    <velocity name="r2_vy" joint="r2_y" kv="15" ctrlrange="-1.1 1.1"/>
+    <velocity name="r2_turn" joint="r2_yaw" kv="3" ctrlrange="-2.12 2.12"/>
+
+    <!-- Robot 3 Controls -->
+    <velocity name="r3_vx" joint="r3_x" kv="15" ctrlrange="-1.1 1.1"/>
+    <velocity name="r3_vy" joint="r3_y" kv="15" ctrlrange="-1.1 1.1"/>
+    <velocity name="r3_turn" joint="r3_yaw" kv="3" ctrlrange="-2.12 2.12"/>
+  </actuator>
+</mujoco>

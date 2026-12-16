@@ -7,7 +7,7 @@ if SIM_DIR not in sys.path:
     sys.path.insert(0, SIM_DIR)
 
 from coordinator import Coordinator
-from config import STATE_MOVING, STATE_YIELDING
+from config import ROBOT_SPEED, MCDA_SLOW_SPEED_RATIO, STATE_MOVING, STATE_YIELDING
 
 
 class DummyWarehouse:
@@ -64,7 +64,33 @@ def test_mcda_slow_action_sets_physical_robot_speed():
     coordinator.graph = SimpleNamespace(execute=lambda *args, **kwargs: winner)
     coordinator._decide_and_apply(robot, None, 300.0)
     assert robot.mcda_action == "OPT_SLOW"
-    assert 0.52 < robot.speed < 0.55  # 0.4 m/s at 80 px/m and 60 FPS
+    assert abs(robot.speed - ROBOT_SPEED * MCDA_SLOW_SPEED_RATIO) < 1e-9
+
+
+def test_simulation_weights_keep_low_risk_unaware_encounter_moving():
+    robot = DummyRobot()
+    coordinator = Coordinator(DummyWarehouse(), [robot], [])
+    coordinator.set_scenario("unaware")
+    coordinator._decide_and_apply(robot, None, 176.0)
+    assert robot.mcda_action == "OPT_CRUISE"
+    assert robot.speed > 0.0
+
+
+def test_clear_route_selects_nominal_cruise_speed():
+    robot = DummyRobot()
+    coordinator = Coordinator(DummyWarehouse(), [robot], [])
+    coordinator._decide_and_apply(robot, None, 500.0)
+    assert robot.mcda_action == "OPT_CRUISE"
+    assert robot.speed == ROBOT_SPEED
+
+
+def test_near_human_selects_slow_instead_of_cruising():
+    robot = DummyRobot()
+    human = SimpleNamespace(id=1, position=(196.0, 100.0), angle=3.14159)
+    coordinator = Coordinator(DummyWarehouse(), [robot], [human])
+    coordinator._decide_and_apply(robot, human, 96.0)
+    assert robot.mcda_action == "OPT_SLOW"
+    assert 0.0 < robot.speed < ROBOT_SPEED
 
 
 def test_mcda_detour_action_replaces_path_and_sets_reroute_speed():
@@ -86,7 +112,7 @@ def test_mcda_detour_action_replaces_path_and_sets_reroute_speed():
 
 def test_inner_proxemic_zone_overrides_mcda_with_emergency_stop():
     robot = DummyRobot()
-    human = SimpleNamespace(id=1, position=(140.0, 100.0))
+    human = SimpleNamespace(id=1, position=(140.0, 100.0), angle=0.0)
     robot.distance_to = lambda x, y: 40.0
     coordinator = Coordinator(DummyWarehouse(), [robot], [human])
     coordinator.update()

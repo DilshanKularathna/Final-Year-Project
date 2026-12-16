@@ -1,0 +1,16 @@
+# Reproducible environment for hamap (core, simulator, experiments, viewer).
+# pybullet has no Windows wheels on PyPI; conda-forge provides prebuilt ones.
+#   conda env create -f environment.yml
+#   conda activate hamap
+name: hamap
+channels:
+  - conda-forge
+dependencies:
+  - python=3.12
+  - numpy
+  - pyyaml
+  - pytest
+  - hypothesis
+  - matplotlib
+  - pygame     # optional viewer only
+  - pybullet   # optional future 3-D backend behind hamap/core/interfaces.py

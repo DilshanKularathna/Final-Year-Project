@@ -5,3 +5,4 @@
 .vscode/ipch
 .claude
 Sim/__pycache__/*
+smorphi_sim/backups/

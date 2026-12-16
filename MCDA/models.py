@@ -11,6 +11,7 @@ class EnvironmentContext:
     order_deadline_sec: float
     alt_aisle_blocked: bool
     route_risk: float = 0.0
+    robot_max_speed_m_s: float = 2.0
 
 
 @dataclass(frozen=True)
@@ -22,6 +23,7 @@ class CandidateAction:
     speed_m_s: float
     detour_time_sec: float
     route_risk: float = 0.0
+    estimated_travel_time_sec: float = 0.0
 
 
 @dataclass

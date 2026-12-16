@@ -1,0 +1,19 @@
+simulation:
+  duration_s: 1800
+  dt: 0.1
+  robots: 2
+  humans: 4
+  seed: 100
+  layout: aisles
+  task_period_s: 40
+  pretrain_days: 7
+  sensor: {range_m: 5.0, fov_deg: 180, detection_probability: 0.95, position_noise_m: 0.05}
+  risk: {alpha: 0.3, beta: 0.7, p0: 0.05, m0: 600, m: 600, half_life_recency: 30, sigma: 0.75}
+planners: [shortest, static, visible_human, single_slot, proposed_f, proposed_g, proposed_full, proposed_no_spread]
+seeds: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20]
+layouts: [open, aisles, dense]
+workers: 8
+logging:
+  seeds: first      # replay logs for the first seed only ("all", "none", or a list)
+  every_s: 1.0      # one logged frame per simulated second
+output_dir: results/baselines

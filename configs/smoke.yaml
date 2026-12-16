@@ -1,0 +1,35 @@
+simulation:
+  duration_s: 20.0
+  dt: 0.1
+  robots: 1
+  humans: 2
+  seed: 17
+  layout: aisles
+  cell_size: 0.5
+  map_bin_s: 1.0
+  task_period_s: 8.0
+  latency_s: 0.05
+  packet_loss: 0.01
+  clock_offsets_ms: [0]
+  sensor:
+    range_m: 4.0
+    fov_deg: 180.0
+    detection_probability: 0.95
+    position_noise_m: 0.03
+    frame_rate: 10.0
+    confidence_min: 0.5
+  risk:
+    alpha: 0.3
+    beta: 0.7
+    p0: 0.05
+    m0: 600
+    m: 600
+    half_life_recency: 30
+    sigma: 0.75
+planners: [shortest, static, visible_human, single_slot, proposed_f, proposed_g, proposed_full, proposed_no_spread]
+seeds: [17]
+layouts: [aisles]
+output_dir: results/smoke
+logging:
+  seeds: all
+  every_s: null   # every step, for smooth replay

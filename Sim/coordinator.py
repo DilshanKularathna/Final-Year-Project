@@ -12,11 +12,13 @@ if _MCDA_DIR not in sys.path:
 from agents import SafetyAgent, TrafficAgent, UrgencyAgent
 from graph import WarehouseDecisionGraph
 from models import CandidateAction, EnvironmentContext
+from models import CriteriaWeights
 from config import (
     FPS, PIXELS_PER_METER, PROXEMIC_INNER_RADIUS, PROXEMIC_OUTER_RADIUS,
     INTENT_CONE_HALF_ANGLE, ROBOT_SPEED, STATE_IDLE, STATE_ALLOCATING,
     STATE_MOVING, STATE_COMPLETED, STATE_PICKING, STATE_YIELDING,
-    STATE_REROUTING,
+    STATE_REROUTING, MCDA_WEIGHTS, MCDA_SLOW_SPEED_RATIO,
+    MCDA_DETOUR_SPEED_RATIO, MCDA_CRUISE_MAX_RISK,
 )
 
 
@@ -29,12 +31,13 @@ class Coordinator:
         self.humans = humans if isinstance(humans, list) else [humans]
         self.frame = 0
         self.risk_map = None
-        self.graph = WarehouseDecisionGraph()
+        self.graph = WarehouseDecisionGraph(CriteriaWeights(**MCDA_WEIGHTS))
         for agent in (SafetyAgent(), UrgencyAgent(), TrafficAgent()):
             self.graph.register_agent(agent)
         self.deadline_sec = 45.0
         self.scenario = None
         self.decisions = {}
+        self.decision_details = {}
         self._detour_paths = {}
         self._detour_originals = {}
 
@@ -67,6 +70,17 @@ class Coordinator:
                     robot.set_state(STATE_YIELDING)
                     robot.mcda_action = "EMERGENCY_STOP"
                     robot.mcda_route_risk = self._route_risk(robot.path[robot.path_index:])
+                    self.decision_details[robot.id] = {
+                        "action": "EMERGENCY_STOP",
+                        "state": robot.state,
+                        "context": {
+                            "human_distance_m": actual_distance / PIXELS_PER_METER,
+                            "human_facing": self._is_facing_robot(closest_human, robot),
+                            "route_risk": robot.mcda_route_risk,
+                            "deadline_sec": self.deadline_sec,
+                        },
+                        "candidates": [],
+                    }
                     self._log(robot, STATE_YIELDING,
                               f"Emergency stop: human H{closest_human.id} at {actual_distance:.0f}px")
                 continue
@@ -147,6 +161,18 @@ class Coordinator:
         blocked = set()
         if human is not None:
             blocked.add(self.warehouse.pixel_to_grid(*human.position))
+        # Also plan around learned MoD hotspots, so route-risk data can produce
+        # a genuinely safer alternative even when the nearest human is not
+        # standing directly on the current path.
+        if self.risk_map is not None:
+            for row, cells in enumerate(self.warehouse.grid):
+                for col, _cell in enumerate(cells):
+                    x, y = self.warehouse.cell_center(col, row)
+                    try:
+                        if self.risk_map.risk_at(x, y) >= 0.25:
+                            blocked.add((col, row))
+                    except (AttributeError, IndexError, TypeError, ValueError):
+                        break
         route = self.warehouse.find_path_ara(robot.position, remaining[-1],
                                              blocked_cells=blocked)
         if not route or len(route) < 2:
@@ -165,12 +191,32 @@ class Coordinator:
             distance_px / PIXELS_PER_METER, facing, blocked)
         remaining = robot.path[robot.path_index:]
         route_risk = self._path_risk(remaining)
-        stop = CandidateAction("OPT_STOP", "Emergency Stop", 0.0, 0.0,
-                               route_risk=route_risk)
-        slow_speed = 0.4
+        route_distance_m = sum(
+            math.hypot(b[0] - a[0], b[1] - a[1])
+            for a, b in zip(remaining, remaining[1:])
+        ) / PIXELS_PER_METER
+        nominal_speed_m_s = ROBOT_SPEED * FPS / PIXELS_PER_METER
+        slow_speed = nominal_speed_m_s * MCDA_SLOW_SPEED_RATIO
+        cruise_time = route_distance_m / max(nominal_speed_m_s, 1e-6)
+        slow_time = route_distance_m / max(slow_speed, 1e-6)
+        stop = CandidateAction(
+            "OPT_STOP", "Emergency Stop", 0.0, 0.0,
+            route_risk=route_risk,
+            estimated_travel_time_sec=cruise_time,
+        )
         slow = CandidateAction("OPT_SLOW", "Slow", slow_speed,
-                              0.0, route_risk=route_risk)
+                              0.0, route_risk=route_risk,
+                              estimated_travel_time_sec=slow_time)
         candidates = [stop, slow]
+        cruise_allowed = (
+            distance_m * PIXELS_PER_METER > PROXEMIC_OUTER_RADIUS
+            and route_risk <= MCDA_CRUISE_MAX_RISK
+        )
+        if cruise_allowed:
+            candidates.append(CandidateAction(
+                "OPT_CRUISE", "Cruise", nominal_speed_m_s, 0.0,
+                route_risk=route_risk,
+                estimated_travel_time_sec=cruise_time))
         detour = None if blocked else self._make_detour(robot, human)
         if detour:
             detour_risk = self._path_risk(detour)
@@ -178,17 +224,19 @@ class Coordinator:
                                  for a, b in zip(remaining, remaining[1:]))
             detour_distance = sum(math.hypot(b[0]-a[0], b[1]-a[1])
                                   for a, b in zip(detour, detour[1:]))
-            detour_delay = max(0.0, detour_distance-route_distance) / (
-                ROBOT_SPEED * FPS / PIXELS_PER_METER)
+            detour_speed = nominal_speed_m_s * MCDA_DETOUR_SPEED_RATIO
             candidates.append(CandidateAction(
-                "OPT_DETOUR", "Alternate aisle detour", 1.2,
-                detour_delay, route_risk=detour_risk))
+                "OPT_DETOUR", "Alternate aisle detour",
+                detour_speed, 0.0, route_risk=detour_risk,
+                estimated_travel_time_sec=(detour_distance / PIXELS_PER_METER)
+                / max(detour_speed, 1e-6)))
 
         context = EnvironmentContext(
             human_distance_m=max(0.0, distance_m),
             is_human_facing_robot=facing,
             order_deadline_sec=self.deadline_sec,
             alt_aisle_blocked=blocked,
+            robot_max_speed_m_s=nominal_speed_m_s,
         )
         winner = self.graph.execute(context, candidates, log=False)
         action_id = winner.action.action_id
@@ -202,10 +250,14 @@ class Coordinator:
         elif action_id == "OPT_SLOW":
             self._restore_original_path(robot)
             robot.set_state(STATE_MOVING)
-            robot.speed = slow_speed * PIXELS_PER_METER / FPS
+            robot.speed = ROBOT_SPEED * MCDA_SLOW_SPEED_RATIO
+        elif action_id == "OPT_CRUISE":
+            self._restore_original_path(robot)
+            robot.set_state(STATE_MOVING)
+            robot.speed = ROBOT_SPEED
         else:
             robot.set_state(STATE_REROUTING)
-            robot.speed = 1.2 * PIXELS_PER_METER / FPS
+            robot.speed = ROBOT_SPEED * MCDA_DETOUR_SPEED_RATIO
             if robot.id not in self._detour_originals:
                 self._detour_originals[robot.id] = (list(robot.path), robot.path_index)
             if detour is not None:
@@ -217,12 +269,32 @@ class Coordinator:
                     robot.path_index = 0
                     self._detour_paths[robot.id] = detour
 
-        decision = (action_id, round(winner.composite_score, 3),
-                    round(winner.action.route_risk, 3))
+        decision = action_id
+        rows = []
+        for evaluation in getattr(self.graph, "last_evaluations", []):
+            rows.append({
+                "id": evaluation.action.action_id,
+                "name": evaluation.action.name,
+                "score": evaluation.composite_score,
+                "risk": evaluation.action.route_risk,
+                "scores": dict(evaluation.agent_scores),
+                "speed_m_s": evaluation.action.speed_m_s,
+            })
+        self.decision_details[robot.id] = {
+            "action": action_id,
+            "state": robot.state,
+            "context": {
+                "human_distance_m": context.human_distance_m,
+                "human_facing": context.is_human_facing_robot,
+                "route_risk": winner.action.route_risk,
+                "deadline_sec": context.order_deadline_sec,
+            },
+            "candidates": rows,
+        }
         if self.decisions.get(robot.id) != decision:
             self.decisions[robot.id] = decision
-            print(f"[MCDA] R{robot.id}: {action_id} | score={decision[1]:.3f} "
-                  f"| route risk={decision[2]:.3f}", flush=True)
+            print(f"[MCDA] R{robot.id}: {action_id} | score={winner.composite_score:.3f} "
+                  f"| route risk={winner.action.route_risk:.3f}", flush=True)
 
     def _restore_original_path(self, robot):
         original = self._detour_originals.pop(robot.id, None)

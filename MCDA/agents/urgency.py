@@ -11,7 +11,7 @@ class UrgencyAgent(BaseEvaluatorAgent):
     def evaluate(
         self, action: CandidateAction, context: EnvironmentContext
     ) -> float:
-        total_delay = action.detour_time_sec
+        total_delay = action.detour_time_sec + action.estimated_travel_time_sec
         if action.speed_m_s == 0.0:
             total_delay += 15.0  # Delay penalty for standing still
 
