@@ -1,0 +1,182 @@
+"""Resumable parameter-grid runner. Configuration and outputs are JSON/CSV."""
+
+import argparse
+import csv
+import itertools
+import json
+import os
+import subprocess
+import sys
+from concurrent.futures import ProcessPoolExecutor
+from pathlib import Path
+
+import numpy as np
+
+from social import activity_scaled_space, activity_space, occupancy
+
+HERE = Path(__file__).resolve().parent
+FIELDS = ["seed", "method", "scenario", "budget", "trigger", "space", "crossing",
+          "w1", "w2", "w3", "k", "lambda", "theta_r", "duration", "request_interval",
+          "wait_mean_s", "wait_max_s",
+          "trigger_wait_mean_s", "intrusion_robot_s", "max_robots_within_1_2m",
+          "deliveries", "near_misses"]
+
+
+def parse_seeds(value):
+    if isinstance(value, list):
+        return [int(x) for x in value]
+    if isinstance(value, int):
+        return [value]
+    if "-" in str(value):
+        a, b = map(int, str(value).split("-", 1))
+        return list(range(a, b + 1))
+    return [int(value)]
+
+
+def check_seed_guard(seeds, final=False):
+    reserved = [s for s in seeds if 101 <= s <= 200]
+    if reserved and not final:
+        raise ValueError("Seeds 101-200 are reserved; pass --final to run them.")
+    if final and reserved:
+        print("WARNING: running reserved final-results seeds 101-200.")
+
+
+def expand_jobs(config, seeds):
+    grid = config.get("grid", {})
+    names = list(grid)
+    values = [v if isinstance(v, list) else [v] for v in grid.values()]
+    jobs = []
+    for seed, method, scenario, budget, combo in itertools.product(
+            seeds, config.get("methods", ["nearest", "proposed"]),
+            config.get("scenarios", ["random"]), config.get("budgets", ["none"]),
+            itertools.product(*values) if values else [()]):
+        job = dict(zip(names, combo))
+        job.update(config.get("fixed", {}))
+        job.update(seed=seed, method=method, scenario=scenario, budget=budget,
+                   duration=float(config.get("duration", 180)))
+        jobs.append(job)
+    return jobs
+
+
+def job_key(row):
+    return tuple(str(row.get(field, "")) for field in FIELDS[:15])
+
+
+def completed_keys(path):
+    if not path.exists():
+        return set()
+    with path.open(newline="", encoding="utf-8") as f:
+        return {job_key(row) for row in csv.DictReader(f)}
+
+
+def _run_job(job):
+    output_dir = HERE / "results" / "sweep_runs"
+    cmd = [sys.executable, str(HERE / "main.py"), "--duration", str(job["duration"]),
+           "--seed", str(job["seed"]), "--allocator", job["method"],
+           "--scenario", job["scenario"], "--budget", job["budget"],
+           "--trigger", str(job.get("trigger", "rule")), "--space", str(job.get("space", "fixed")),
+           "--crossing", str(job.get("crossing", "binary")), "--w1", str(job.get("w1", 1.0)),
+           "--w2", str(job.get("w2", 0.5)), "--w3", str(job.get("w3", 5.0)),
+           "--theta-r", str(job.get("theta_r", 0.6)), "--request-interval", str(job.get("request_interval", 40))]
+    if job.get("k") is not None:
+        cmd.extend(["--k", str(job["k"])])
+    if job.get("lambda") is not None:
+        cmd.extend(["--lambda", str(job["lambda"])])
+    if job.get("final_run"):
+        cmd.append("--final")
+    env = {**os.environ, "SMORPHI_OUTPUT_DIR": str(output_dir)}
+    out = subprocess.run(cmd, cwd=HERE, capture_output=True, text=True, env=env)
+    if out.returncode:
+        raise RuntimeError(f"seed={job['seed']} method={job['method']}: {out.stderr[-2000:]}")
+    line = next(line for line in out.stdout.splitlines() if line.startswith("Run log written to "))
+    log_path = Path(line.split("to ", 1)[1])
+    events = [json.loads(line) for line in log_path.read_text(encoding="utf-8").splitlines()]
+    created = {e["task_id"]: e for e in events if e.get("event") == "task_created"}
+    completed = {e["task_id"]: e["time"] for e in events if e.get("event") == "task_completed"}
+    true_wait, trigger_wait = [], []
+    for task_id, e in created.items():
+        if e.get("task_kind") != "HUMAN_HELP" or e.get("false_dispatch"):
+            continue
+        onset = e.get("true_onset", e["time"])
+        arrival = completed.get(task_id, job["duration"])
+        true_wait.append(arrival - onset)
+        trigger_wait.append(arrival - e["time"])
+    steps = [e for e in events if e.get("record_type") == "control_step"]
+    intrusion = 0.0
+    max_near = near_misses = 0
+    for s in steps:
+        worker = (s["worker_pose"]["x"], s["worker_pose"]["y"])
+        zone = (activity_scaled_space(worker, s.get("activity_label", "IDLE"))
+                if s.get("activity_space_mode") == "activity" else
+                activity_space(worker, s["worker"]["heading"], s["worker"]["activity"]))
+        poses = [(r["pose"]["x"], r["pose"]["y"]) for r in s["robots"].values()]
+        intrusion += 0.1 * occupancy(poses, zone)
+        near = sum(np.linalg.norm(np.asarray(p) - worker) <= 1.2 for p in poses)
+        max_near = max(max_near, near)
+        near_misses += sum(np.linalg.norm(np.asarray(p) - worker) < 0.4 for p in poses)
+    deliveries = sum(e.get("event") == "task_completed" and e.get("task_kind") == "DELIVERY" for e in events)
+    return {**{f: job.get(f, "") for f in FIELDS[:15]},
+            "wait_mean_s": float(np.mean(true_wait)) if true_wait else "",
+            "wait_max_s": max(true_wait) if true_wait else "",
+            "trigger_wait_mean_s": float(np.mean(trigger_wait)) if trigger_wait else "",
+            "intrusion_robot_s": intrusion, "max_robots_within_1_2m": max_near,
+            "deliveries": deliveries, "near_misses": near_misses}
+
+
+def run(config_path, seeds_arg=None, final=False):
+    config = json.loads(Path(config_path).read_text(encoding="utf-8"))
+    seeds = parse_seeds(seeds_arg if seeds_arg is not None else config.get("seeds", "1-50"))
+    check_seed_guard(seeds, final)
+    if final:
+        chosen_path = HERE / "results" / "chosen_params.json"
+        if not chosen_path.exists():
+            raise FileNotFoundError("--final requires results/chosen_params.json")
+        chosen = json.loads(chosen_path.read_text(encoding="utf-8"))
+        params = dict(chosen["params"])
+        params["budget"] = chosen.get("budget", "none")
+        params.pop("k_h", None)
+        if "k" in params:
+            params["k"] = params["k"]
+        config["methods"] = [chosen.get("method", "proposed")]
+        config["scenarios"] = [chosen.get("scenario", "random")]
+        config["budgets"] = [chosen.get("budget", "none")]
+        config["grid"] = {}
+        config["fixed"] = params
+    out_path = Path(config.get("output_csv", "results/sweep.csv"))
+    if not out_path.is_absolute():
+        out_path = HERE / out_path
+    out_path.parent.mkdir(parents=True, exist_ok=True)
+    jobs = expand_jobs(config, seeds)
+    if final:
+        for job in jobs:
+            job["final_run"] = True
+    done = completed_keys(out_path)
+    jobs = [job for job in jobs if job_key(job) not in done]
+    if not jobs:
+        print("All configured runs already exist in the CSV.")
+        return
+    with ProcessPoolExecutor(max_workers=config.get("workers")) as pool:
+        rows = list(pool.map(_run_job, jobs))
+    exists = out_path.exists() and out_path.stat().st_size > 0
+    with out_path.open("a", newline="", encoding="utf-8") as f:
+        writer = csv.DictWriter(f, fieldnames=FIELDS)
+        if not exists:
+            writer.writeheader()
+        writer.writerows(rows)
+    print(f"Completed {len(rows)} runs; appended to {out_path}")
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--config", required=True)
+    parser.add_argument("--seeds", help="range like 1-50; overrides config")
+    parser.add_argument("--final", action="store_true")
+    args = parser.parse_args()
+    try:
+        run(args.config, args.seeds, args.final)
+    except (ValueError, FileNotFoundError) as exc:
+        parser.error(str(exc))
+
+
+if __name__ == "__main__":
+    main()

@@ -250,6 +250,9 @@ def run(
     trigger: str = "rule",
     request_interval: float = 40.0,
     theta_r: float = 0.6,
+    w1: float = 1.0,
+    k_h: int | None = None,
+    budget_lambda: float = 5.0,
 ):
     model = mujoco.MjModel.from_xml_path(str(MODEL_PATH))
     data = mujoco.MjData(model)
@@ -264,7 +267,8 @@ def run(
     mujoco.mj_forward(model, data)
 
     perception = WarehousePerception(model, sigma=0.02, seed=seed)
-    scheduler = TaskScheduler(planner, allocator=allocator, w2=w2, w3=w3, crossing=crossing)
+    scheduler = TaskScheduler(planner, allocator=allocator, w1=w1, w2=w2, w3=w3,
+                              crossing=crossing, k_h=k_h, budget_lambda=budget_lambda)
     worker_heading = -np.pi / 2  # standing: facing the south wall, as at a rack
     initial_tasks = create_random_tasks(scenario_spec) if scenario_spec is not None else create_tasks()
     for task in initial_tasks:
@@ -624,7 +628,7 @@ def run(
                         if budget == "soft" and not (task is not None and task.kind == "HUMAN_HELP"):
                             penalty = budget_cost(
                                 occupancy(other_positions, zone),
-                                capacity_for_activity(activity_label) if space == "activity" else CAPACITY[activity], LAMBDA
+                                (k_h if k_h is not None else capacity_for_activity(activity_label)) if space == "activity" else (k_h if k_h is not None else CAPACITY[activity]), budget_lambda
                             ) * ROBOT_CRUISE_SPEED / planner.resolution  # seconds -> cells
                         cached_plans[robot_name] = planner.plan(
                             position,
@@ -712,7 +716,7 @@ def run(
                     if budget == "soft" and not (task is not None and task.kind == "HUMAN_HELP"):
                         cost = budget_cost(
                             occupancy([p for n, p in robot_positions.items() if n != robot_name], zone),
-                            capacity_for_activity(activity_label) if space == "activity" else CAPACITY[activity], LAMBDA,
+                            (k_h if k_h is not None else capacity_for_activity(activity_label)) if space == "activity" else (k_h if k_h is not None else CAPACITY[activity]), budget_lambda,
                         )
                         step_ahead = position + direction / max(distance, 1e-9) * 0.15
                         entering = (
@@ -851,11 +855,36 @@ def main():
     parser.add_argument("--trigger", choices=("rule", "fuzzy"), default="rule")
     parser.add_argument("--theta-r", type=float, default=0.6)
     parser.add_argument("--request-interval", type=float, default=40.0)
+    parser.add_argument("--final", action="store_true", help="load results/chosen_params.json for reserved final seed runs")
+    parser.add_argument("--w1", type=float, default=1.0)
+    parser.add_argument("--k", dest="k_h", type=int)
+    parser.add_argument("--lambda", dest="budget_lambda", type=float, default=5.0)
     args = parser.parse_args()
     if args.duration <= 0.0:
         parser.error("--duration must be positive")
+    if args.final:
+        if not 101 <= args.seed <= 200:
+            parser.error("--final is reserved for seeds 101-200")
+        print("WARNING: running a reserved final-results seed.")
+        chosen_path = HERE / "results" / "chosen_params.json"
+        if not chosen_path.exists():
+            parser.error("--final requires results/chosen_params.json")
+        chosen = json.loads(chosen_path.read_text(encoding="utf-8"))
+        params = chosen["params"]
+        args.allocator = chosen.get("method", args.allocator)
+        args.scenario = chosen.get("scenario", args.scenario)
+        args.budget = chosen.get("budget", "none")
+        args.w1, args.w2, args.w3 = (float(params.get(k, default)) for k, default in
+                                     (("w1", 1.0), ("w2", 0.5), ("w3", 5.0)))
+        args.k_h = params.get("k")
+        args.budget_lambda = float(params.get("lambda", 5.0))
+        args.theta_r = float(params.get("theta_r", 0.6))
+        args.trigger = params.get("trigger", "rule")
+        args.space = params.get("space", "fixed")
+        args.crossing = params.get("crossing", "binary")
     run(args.duration, args.viewer, args.seed, args.allocator, args.scenario, args.budget,
-        args.w2, args.w3, args.crossing, args.space, args.trigger, args.request_interval, args.theta_r)
+        args.w2, args.w3, args.crossing, args.space, args.trigger, args.request_interval, args.theta_r,
+        args.w1, args.k_h, args.budget_lambda)
 
 
 if __name__ == "__main__":

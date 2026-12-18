@@ -5,6 +5,8 @@
 Intrusion is measured the same way for every method, from the true worker state.
 """
 import json
+import argparse
+import csv
 import os
 import subprocess
 import sys
@@ -80,7 +82,40 @@ def run(job):
 
 
 def main():
-    seeds = range(int(sys.argv[1]), int(sys.argv[2]))
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("start", nargs="?")
+    parser.add_argument("end", nargs="?")
+    parser.add_argument("--csv", dest="csv_path")
+    parser.add_argument("--method")
+    parser.add_argument("--against", default="nearest")
+    parser.add_argument("--metric", default="wait_mean_s")
+    parser.add_argument("--seeds", default="1-50")
+    args = parser.parse_args()
+    if args.csv_path:
+        a, b = map(int, args.seeds.split("-", 1))
+        rows = list(csv.DictReader(open(args.csv_path, newline="", encoding="utf-8")))
+        pairing_fields = ("scenario", "budget", "trigger", "space", "crossing",
+                          "w1", "w2", "w3", "k", "lambda", "theta_r", "duration", "request_interval")
+        by = {}
+        candidates = []
+        for row in rows:
+            seed = int(row["seed"])
+            if a <= seed <= b and row["method"] in {args.method, args.against}:
+                key = (seed, *(row.get(k, "") for k in pairing_fields))
+                by[(key, row["method"])] = row
+                if row["method"] == args.method:
+                    candidates.append((key, row))
+        diffs = [float(row[args.metric]) - float(by[key, args.against][args.metric])
+                 for key, row in candidates if (key, args.against) in by
+                 and row.get(args.metric) and by[key, args.against].get(args.metric)]
+        if not diffs:
+            parser.error("No paired rows found for the selected methods, seeds, and metric")
+        half = 1.96 * stdev(diffs) / len(diffs) ** 0.5 if len(diffs) > 1 else 0.0
+        print(f"{args.method} - {args.against}, {args.metric}, n={len(diffs)}: {mean(diffs):+.3f} +/- {half:.3f} (95% CI)")
+        return
+    if args.start is None or args.end is None:
+        parser.error("provide start/end seeds or --csv")
+    seeds = range(int(args.start), int(args.end))
     with ThreadPoolExecutor(os.cpu_count()) as pool:
         results = list(pool.map(run, [(s, m) for s in seeds for m in METHODS]))
     by = {(r["seed"], r["method"]): r for r in results}

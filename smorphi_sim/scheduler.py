@@ -4,7 +4,7 @@ from dataclasses import dataclass
 from math import hypot, inf
 
 from social import (
-    APPROACH_ALLOWANCE, W1, W2, W3, assignment_cost, avoidable_crossing, length_inside,
+    APPROACH_ALLOWANCE, LAMBDA, W1, W2, W3, assignment_cost, avoidable_crossing, length_inside,
     occupancy,
 )
 from motion_baseline import motion_cost
@@ -34,13 +34,17 @@ class WarehouseTask:
 
 
 class TaskScheduler:
-    def __init__(self, planner, allocator: str = "auction", w2=W2, w3=W3, crossing="binary"):
+    def __init__(self, planner, allocator: str = "auction", w1=W1, w2=W2, w3=W3,
+                 crossing="binary", k_h=None, budget_lambda=LAMBDA):
         if allocator not in {"auction", "nearest", "proposed", "motion"}:
             raise ValueError(f"Unknown allocator: {allocator}")
         self.planner = planner
         self.allocator = allocator
+        self.w1 = float(w1)
         self.w2 = float(w2)
         self.w3 = float(w3)
+        self.k_h = k_h
+        self.budget_lambda = float(budget_lambda)
         if crossing not in {"binary", "avoidable", "avoidable_length"}:
             raise ValueError(f"Unknown crossing mode: {crossing}")
         self.crossing = crossing
@@ -226,7 +230,8 @@ class TaskScheduler:
         cost = assignment_cost(
             path, ROBOT_SPEED, preempt, polygon, others, activity,
             w2=self.w2, w3=self.w3, crossing=self.crossing,
-            human_position=self.human_position,
+            human_position=self.human_position, w1=self.w1, k_h=self.k_h,
+            lam=self.budget_lambda,
         )
         x_avoidable = avoidable_crossing(path, polygon, self.human_position, goal, mode="binary")
         x_avoidable_length = avoidable_crossing(path, polygon, self.human_position, goal, mode="length")

@@ -167,7 +167,7 @@ def budget_cost(occ, k, lam=LAMBDA):
 
 
 def assignment_cost(path, speed, preempt_s, polygon, others, activity, w2=W2, w3=W3,
-                    crossing="binary", human_position=None):
+                    crossing="binary", human_position=None, w1=W1, k_h=None, lam=LAMBDA):
     """C(i,h) in seconds, plus the budget penalty if this path enters A_h.
 
     preempt_s: remaining time of the robot's current task (0 if idle).
@@ -184,8 +184,9 @@ def assignment_cost(path, speed, preempt_s, polygon, others, activity, w2=W2, w3
         crosses = avoidable_crossing(path, polygon, human_position, path[-1], mode="length")
     else:
         raise ValueError(f"Unknown crossing mode: {crossing}")
-    penalty = budget_cost(occupancy(others, polygon), CAPACITY[activity]) if inside > 0 else 0.0
-    return W1 * travel + w2 * preempt_s + w3 * crosses + penalty
+    capacity = CAPACITY[activity] if k_h is None else int(k_h)
+    penalty = budget_cost(occupancy(others, polygon), capacity, lam) if inside > 0 else 0.0
+    return w1 * travel + w2 * preempt_s + w3 * crosses + penalty
 
 
 def select_responder(costs):
