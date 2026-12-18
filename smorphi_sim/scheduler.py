@@ -3,7 +3,10 @@
 from dataclasses import dataclass
 from math import hypot, inf
 
-from social import W2, assignment_cost
+from social import (
+    APPROACH_ALLOWANCE, W1, W2, W3, assignment_cost, length_inside,
+    occupancy,
+)
 
 ROBOT_SPEED = 0.65
 
@@ -92,6 +95,7 @@ class TaskScheduler:
         return total_distance + total_safety + self.single_unit_morph_cost - 2.0 * task.priority
 
     def dispatch(self, robot_positions, human_position, now: float = 0.0):
+        self.dispatch_time = now
         if self.allocator in ("nearest", "proposed"):
             self.human_position = human_position
             self._dispatch_nearest(robot_positions, now)
@@ -171,7 +175,19 @@ class TaskScheduler:
                 left += self.task_distance(current.pickup, current.delivery)
             preempt = left / ROBOT_SPEED
         polygon, activity = self.zone
-        return assignment_cost(path, ROBOT_SPEED, preempt, polygon, others, activity)
+        travel = self.planner.path_length(path) / ROBOT_SPEED
+        crossing_length = length_inside(path, polygon)
+        crosses = 1.0 if crossing_length > APPROACH_ALLOWANCE else 0.0
+        occ = occupancy(others, polygon)
+        cost = assignment_cost(path, ROBOT_SPEED, preempt, polygon, others, activity)
+        self._record_event(
+            "help_candidate_cost", task, self.dispatch_time,
+            robot_id=name, T_travel=travel, T_preempt=preempt, X=crosses,
+            crossing_length_m=crossing_length, occupancy=occ,
+            total_cost=cost, path_length_m=self.planner.path_length(path),
+            goal=list(goal), current_task=current.task_id if current else None,
+        )
+        return cost
 
     def _dispatch_auction(self, robot_positions, human_position, now):
         free_robots = [name for name in robot_positions if name not in self.assignments]
