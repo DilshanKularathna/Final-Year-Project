@@ -9,7 +9,8 @@ ZONES = {  # metres from the worker's centre: (front, sides, back)
     "idle": (1.3, 1.3, 1.3),
     "walking": (2.0, 1.3, 1.2),
 }
-CAPACITY = {"working": 1, "walking": 1, "idle": 2}   # k_h
+CAPACITY = {"working": 1, "walking": 1, "idle": 2,
+            "SHELF_PICKING": 1, "IDLE": 2, "WALKING": 2, "REQUESTING_HELP": 2}  # provisional k_h
 W1, W2, W3, LAMBDA = 1.0, 0.5, 5.0, 5.0
 ROBOT_RADIUS = 0.12        # half the diagonal of a 0.17 m chassis
 APPROACH_ALLOWANCE = 0.8   # path length inside A_h needed to reach the worker

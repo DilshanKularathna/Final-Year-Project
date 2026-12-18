@@ -17,7 +17,8 @@ from perception import WarehousePerception
 from planner import WarehousePlanner
 from random_scenario import create_random_scenario
 from scheduler import TaskScheduler, WarehouseTask
-from social import CAPACITY, LAMBDA, ROBOT_RADIUS, activity_space, budget_cost, intersects, occupancy
+from social import (CAPACITY, LAMBDA, ROBOT_RADIUS, activity_space, activity_scaled_space,
+                    budget_cost, capacity_for_activity, intersects, occupancy)
 from traffic import back_off, priority_order
 
 
@@ -240,6 +241,7 @@ def run(
     w2: float = 0.5,
     w3: float = 5.0,
     crossing: str = "binary",
+    space: str = "fixed",
 ):
     model = mujoco.MjModel.from_xml_path(str(MODEL_PATH))
     data = mujoco.MjData(model)
@@ -430,8 +432,11 @@ def run(
                     float(np.arctan2(human_velocity[1], human_velocity[0])) if walking else -np.pi / 2
                 )
                 activity = "walking" if walking else "working"
-                zone = activity_space(snapshot.human_position, worker_heading, activity)
-                scheduler.zone = (zone, activity)
+                activity_label = snapshot.human_intent
+                zone = (activity_scaled_space(snapshot.human_position, activity_label)
+                        if space == "activity" else activity_space(snapshot.human_position, worker_heading, activity))
+                budget_activity = activity_label if space == "activity" else activity
+                scheduler.zone = (zone, budget_activity)
                 scheduler.dispatch(
                     robot_positions, snapshot.human_position, now=sim_time,
                     human_velocity=snapshot.human_velocity,
@@ -549,7 +554,8 @@ def run(
                         penalty = 0.0
                         if budget == "soft" and not (task is not None and task.kind == "HUMAN_HELP"):
                             penalty = budget_cost(
-                                occupancy(other_positions, zone), CAPACITY[activity], LAMBDA
+                                occupancy(other_positions, zone),
+                                capacity_for_activity(activity_label) if space == "activity" else CAPACITY[activity], LAMBDA
                             ) * ROBOT_CRUISE_SPEED / planner.resolution  # seconds -> cells
                         cached_plans[robot_name] = planner.plan(
                             position,
@@ -637,7 +643,7 @@ def run(
                     if budget == "soft" and not (task is not None and task.kind == "HUMAN_HELP"):
                         cost = budget_cost(
                             occupancy([p for n, p in robot_positions.items() if n != robot_name], zone),
-                            CAPACITY[activity], LAMBDA,
+                            capacity_for_activity(activity_label) if space == "activity" else CAPACITY[activity], LAMBDA,
                         )
                         step_ahead = position + direction / max(distance, 1e-9) * 0.15
                         entering = (
@@ -701,6 +707,8 @@ def run(
                     },
                     "worker_pose": body_pose(data, human_body_id),
                     "worker": {"heading": float(worker_heading), "activity": activity},
+                    "activity_label": activity_label,
+                    "activity_space_mode": space,
                 }
                 run_log_file.write(json.dumps(step_record, separators=(",", ":")) + "\n")
 
@@ -769,11 +777,12 @@ def main():
         "--crossing", choices=("binary", "avoidable", "avoidable_length"), default="binary",
         help="post hoc crossing term variant (binary preserves original X)",
     )
+    parser.add_argument("--space", choices=("fixed", "activity"), default="fixed")
     args = parser.parse_args()
     if args.duration <= 0.0:
         parser.error("--duration must be positive")
     run(args.duration, args.viewer, args.seed, args.allocator, args.scenario, args.budget,
-        args.w2, args.w3, args.crossing)
+        args.w2, args.w3, args.crossing, args.space)
 
 
 if __name__ == "__main__":

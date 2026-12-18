@@ -13,7 +13,7 @@ from math import dist
 from pathlib import Path
 from statistics import mean, stdev
 
-from social import activity_space, occupancy
+from social import activity_space, activity_scaled_space, occupancy
 from verify_stuck import stretches
 
 HERE = Path(__file__).resolve().parent
@@ -47,7 +47,9 @@ def run(job):
     intrusion, closest = 0.0, 9.0
     for s in steps:
         worker = (s["worker_pose"]["x"], s["worker_pose"]["y"])
-        zone = activity_space(worker, s["worker"]["heading"], s["worker"]["activity"])
+        zone = (activity_scaled_space(worker, s.get("activity_label", "IDLE"))
+                if s.get("activity_space_mode") == "activity" else
+                activity_space(worker, s["worker"]["heading"], s["worker"]["activity"]))
         poses = [(r["pose"]["x"], r["pose"]["y"]) for r in s["robots"].values()]
         intrusion += 0.1 * occupancy(poses, zone)
         closest = min(closest, *(dist(p, worker) for p in poses))
