@@ -16,6 +16,8 @@ from perception import WarehousePerception
 from planner import WarehousePlanner
 from random_scenario import create_random_scenario
 from scheduler import TaskScheduler, WarehouseTask
+from social import CAPACITY, LAMBDA, ROBOT_RADIUS, activity_space, budget_cost, intersects, occupancy
+from traffic import back_off, priority_order
 
 
 HERE = Path(__file__).resolve().parent
@@ -232,6 +234,7 @@ def run(
     seed: int = 7,
     allocator: str = "auction",
     scenario: str = "scripted",
+    budget: str = "none",
 ):
     model = mujoco.MjModel.from_xml_path(str(MODEL_PATH))
     data = mujoco.MjData(model)
@@ -244,11 +247,13 @@ def run(
 
     perception = WarehousePerception(model, sigma=0.02, seed=seed)
     scheduler = TaskScheduler(planner, allocator=allocator)
+    worker_heading = -np.pi / 2  # standing: facing the south wall, as at a rack
     initial_tasks = create_random_tasks(scenario_spec) if scenario_spec is not None else create_tasks()
     for task in initial_tasks:
         scheduler.add_task(task)
 
-    run_id = f"{scenario}_{allocator}_seed{seed}_{time.strftime('%Y%m%dT%H%M%S')}_{uuid.uuid4().hex[:8]}"
+    label = allocator + ("+budget" if budget == "soft" else "")
+    run_id = f"{scenario}_{label}_seed{seed}_{time.strftime('%Y%m%dT%H%M%S')}_{uuid.uuid4().hex[:8]}"
     RUN_LOG_DIR.mkdir(parents=True, exist_ok=True)
     run_log_path = RUN_LOG_DIR / f"run_{run_id}.jsonl"
 
@@ -288,6 +293,7 @@ def run(
     cached_plans = {name: None for name in robots}
     cached_task_state = {name: None for name in robots}
     no_path_since = {name: None for name in robots}
+    budget_wait_since = {name: None for name in robots}
     last_no_path_log = {name: -float("inf") for name in robots}
     recovery_targets = {name: None for name in robots}
     next_replan = {name: 0.0 for name in robots}
@@ -411,6 +417,13 @@ def run(
                             item["priority"], item["arrival_time"],
                         ))
                         random_delivery_index += 1
+                walking = float(np.linalg.norm(human_velocity)) > 0.12
+                worker_heading = (
+                    float(np.arctan2(human_velocity[1], human_velocity[0])) if walking else -np.pi / 2
+                )
+                activity = "walking" if walking else "working"
+                zone = activity_space(snapshot.human_position, worker_heading, activity)
+                scheduler.zone = (zone, activity)
                 scheduler.dispatch(robot_positions, snapshot.human_position, now=sim_time)
                 write_task_events(run_log_file, scheduler, run_id, allocator, seed)
 
@@ -430,6 +443,12 @@ def run(
                                 abs(float(position[1]) - float(route_end[1])),
                             ) < 1.6:
                                 random_yield_robots.add(name)
+
+                order = priority_order(list(robots), scheduler.task_for)
+                goal_of = lambda name: (
+                    tuple(scheduler.task_for(name).goal()) if scheduler.task_for(name) else None
+                )
+                modes = {}
 
                 for robot_name, robot in robots.items():
                     task = scheduler.task_for(robot_name)
@@ -457,6 +476,25 @@ def run(
                         cached_plans[robot_name] = None
                         cached_task_state[robot_name] = None
                         continue
+
+                    if scenario_spec is not None:
+                        modes[robot_name] = (
+                            "worker_wait" if robot_name in random_yield_robots else "drive"
+                        )
+                    if scenario_spec is not None and robot_name not in random_yield_robots:
+                        away = back_off(
+                            robot_name, order, robot_positions, goal_of,
+                            snapshot.human_position, planner,
+                        )
+                        if away is not None:
+                            data.ctrl[robot["vx"]] = away[0] * ROBOT_CRUISE_SPEED
+                            data.ctrl[robot["vy"]] = away[1] * ROBOT_CRUISE_SPEED
+                            modes[robot_name] = "give_way"
+                            recovery_targets[robot_name] = None
+                            no_path_since[robot_name] = None
+                            cached_plans[robot_name] = None
+                            cached_task_state[robot_name] = None
+                            continue
 
                     parking_or_yielding = scenario_spec is not None and (
                         robot_name in random_yield_robots
@@ -497,11 +535,18 @@ def run(
                     )
                     if must_replan:
                         other_positions = [p for name, p in robot_positions.items() if name != robot_name]
+                        penalty = 0.0
+                        if budget == "soft" and not (task is not None and task.kind == "HUMAN_HELP"):
+                            penalty = budget_cost(
+                                occupancy(other_positions, zone), CAPACITY[activity], LAMBDA
+                            ) * ROBOT_CRUISE_SPEED / planner.resolution  # seconds -> cells
                         cached_plans[robot_name] = planner.plan(
                             position,
                             target,
                             snapshot.human_position,
                             other_positions,
+                            zone=zone,
+                            entry_penalty=penalty,
                         )
                         cached_task_state[robot_name] = task_state
                         next_replan[robot_name] = sim_time + 0.4
@@ -576,6 +621,28 @@ def run(
                     waypoint = np.asarray(path[1], dtype=float)
                     direction = waypoint - position
                     distance = float(np.linalg.norm(direction))
+                    # Pause at the boundary: a non-responder about to enter a full A_h
+                    # waits, for at most the penalty it would pay (in seconds).
+                    if budget == "soft" and not (task is not None and task.kind == "HUMAN_HELP"):
+                        cost = budget_cost(
+                            occupancy([p for n, p in robot_positions.items() if n != robot_name], zone),
+                            CAPACITY[activity], LAMBDA,
+                        )
+                        step_ahead = position + direction / max(distance, 1e-9) * 0.15
+                        entering = (
+                            not intersects(tuple(position), zone, ROBOT_RADIUS)
+                            and intersects(tuple(step_ahead), zone, ROBOT_RADIUS)
+                        )
+                        if cost and entering:
+                            if budget_wait_since[robot_name] is None:
+                                budget_wait_since[robot_name] = sim_time
+                            if sim_time - budget_wait_since[robot_name] < cost:
+                                data.ctrl[robot["vx"]] = 0.0
+                                data.ctrl[robot["vy"]] = 0.0
+                                modes[robot_name] = "budget_wait"
+                                continue
+                        else:
+                            budget_wait_since[robot_name] = None
                     if distance > 1e-9:
                         speed = ROBOT_CRUISE_SPEED
                         lidar = snapshot.lidar[f"r{ROBOT_NAMES.index(robot_name) + 1}"]
@@ -609,6 +676,7 @@ def run(
                     "robots": {
                         name: {
                             "pose": body_pose(data, robot["body_id"]),
+                            "mode": modes.get(name),
                             "task": (
                                 {
                                     "task_id": task.task_id,
@@ -621,6 +689,7 @@ def run(
                         for name, robot in robots.items()
                     },
                     "worker_pose": body_pose(data, human_body_id),
+                    "worker": {"heading": float(worker_heading), "activity": activity},
                 }
                 run_log_file.write(json.dumps(step_record, separators=(",", ":")) + "\n")
 
@@ -656,7 +725,7 @@ def run(
     write_run_summary(
         data.time,
         scheduler,
-        allocator,
+        label,
         scenario,
         seed,
         robot_seconds_near_worker,
@@ -672,7 +741,7 @@ def main():
     parser.add_argument("--seed", type=int, default=7, help="random seed for perception noise")
     parser.add_argument(
         "--allocator",
-        choices=("auction", "nearest"),
+        choices=("auction", "nearest", "proposed"),
         default="auction",
         help="task allocator (default: auction)",
     )
@@ -682,10 +751,11 @@ def main():
         default="scripted",
         help="scenario generator (default: scripted)",
     )
+    parser.add_argument("--budget", choices=("none", "soft"), default="none", help="proxemic budget")
     args = parser.parse_args()
     if args.duration <= 0.0:
         parser.error("--duration must be positive")
-    run(args.duration, args.viewer, args.seed, args.allocator, args.scenario)
+    run(args.duration, args.viewer, args.seed, args.allocator, args.scenario, args.budget)
 
 
 if __name__ == "__main__":

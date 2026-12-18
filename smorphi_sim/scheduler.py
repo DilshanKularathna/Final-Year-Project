@@ -3,6 +3,10 @@
 from dataclasses import dataclass
 from math import hypot, inf
 
+from social import W2, assignment_cost
+
+ROBOT_SPEED = 0.65
+
 
 @dataclass
 class WarehouseTask:
@@ -24,7 +28,7 @@ class WarehouseTask:
 
 class TaskScheduler:
     def __init__(self, planner, allocator: str = "auction"):
-        if allocator not in {"auction", "nearest"}:
+        if allocator not in {"auction", "nearest", "proposed"}:
             raise ValueError(f"Unknown allocator: {allocator}")
         self.planner = planner
         self.allocator = allocator
@@ -35,6 +39,7 @@ class TaskScheduler:
         self.events: list[dict] = []
         # The selected robots have a fixed single-unit body and no hinge actuators.
         self.single_unit_morph_cost = 0.0
+        self.zone = None  # (polygon A_h, activity), set each control step
 
     def add_task(self, task: WarehouseTask):
         if any(existing.task_id == task.task_id for existing in self.tasks):
@@ -87,7 +92,8 @@ class TaskScheduler:
         return total_distance + total_safety + self.single_unit_morph_cost - 2.0 * task.priority
 
     def dispatch(self, robot_positions, human_position, now: float = 0.0):
-        if self.allocator == "nearest":
+        if self.allocator in ("nearest", "proposed"):
+            self.human_position = human_position
             self._dispatch_nearest(robot_positions, now)
         else:
             self._dispatch_auction(robot_positions, human_position, now)
@@ -112,8 +118,11 @@ class TaskScheduler:
                     and current.priority < task.priority
                 )
                 if current is None or can_interrupt:
-                    distance = self.task_distance(position, task.goal())
-                    eligible.append((distance, robot_name, current))
+                    if self.allocator == "proposed":
+                        score = self._social_cost(robot_name, robot_positions, task, current)
+                    else:
+                        score = self.task_distance(position, task.goal())
+                    eligible.append((score, robot_name, current))
             if not eligible:
                 continue
 
@@ -145,6 +154,24 @@ class TaskScheduler:
                 break
             self._assign(winner, task, now)
             free_robots.remove(winner)
+
+    def _social_cost(self, name, robot_positions, task, current):
+        """C(i,h) in seconds for sending this robot to this help request."""
+        position = robot_positions[name]
+        others = [p for n, p in robot_positions.items() if n != name]
+        goal = task.goal()
+        path = (self.planner.plan(position, goal, self.human_position, others)
+                or self.planner.plan(position, goal, self.human_position, ()))
+        if path is None:
+            return inf
+        preempt = 0.0
+        if current is not None:  # time left on the delivery it would drop
+            left = self.task_distance(position, current.goal())
+            if current.stage == "pickup":
+                left += self.task_distance(current.pickup, current.delivery)
+            preempt = left / ROBOT_SPEED
+        polygon, activity = self.zone
+        return assignment_cost(path, ROBOT_SPEED, preempt, polygon, others, activity)
 
     def _dispatch_auction(self, robot_positions, human_position, now):
         free_robots = [name for name in robot_positions if name not in self.assignments]

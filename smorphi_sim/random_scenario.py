@@ -53,7 +53,9 @@ def create_random_scenario(seed: int, duration: float, planner, robot_names):
         selected = [candidate]
         for other_index in rng.permutation(len(free_points)):
             other = free_points[int(other_index)]
-            if all(dist(other, position) >= planner.other_robot_radius for position in selected):
+            if dist(other, worker_start) >= minimum_worker_clearance and all(
+                dist(other, position) >= planner.other_robot_radius for position in selected
+            ):
                 selected.append(other)
                 if len(selected) == len(robot_names):
                     break

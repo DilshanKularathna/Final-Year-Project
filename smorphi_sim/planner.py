@@ -3,6 +3,8 @@
 from heapq import heappop, heappush
 from math import hypot, inf, sqrt
 
+from social import ROBOT_RADIUS, intersects
+
 
 class WarehousePlanner:
     def __init__(self, resolution: float = 0.1):
@@ -81,7 +83,8 @@ class WarehousePlanner:
             reasons.append("robot_clearance")
         return reasons
 
-    def plan(self, start, goal, human_position=None, other_robots=()):
+    def plan(self, start, goal, human_position=None, other_robots=(), zone=None, entry_penalty=0.0):
+        """entry_penalty (in grid cells) is added each time a path enters zone."""
         start_cell = self._to_cell(start)
         goal_cell = self._to_cell(goal)
         if not self._inside_grid(start_cell) or not self._inside_grid(goal_cell):
@@ -91,6 +94,13 @@ class WarehousePlanner:
 
         human = None if human_position is None else tuple(map(float, human_position))
         others = tuple(tuple(map(float, p)) for p in other_robots)
+        inside_cache = {}
+
+        def in_zone(cell):
+            if cell not in inside_cache:
+                inside_cache[cell] = intersects(self._to_world(cell), zone, ROBOT_RADIUS)
+            return inside_cache[cell]
+
         frontier = [(0.0, start_cell)]
         came_from = {start_cell: None}
         cost_so_far = {start_cell: 0.0}
@@ -114,6 +124,8 @@ class WarehousePlanner:
                     if self._blocked(side_a, human, others, start_cell) or self._blocked(side_b, human, others, start_cell):
                         continue
                 new_cost = cost_so_far[current] + step_cost
+                if zone is not None and entry_penalty and in_zone(neighbor) and not in_zone(current):
+                    new_cost += entry_penalty
                 if new_cost < cost_so_far.get(neighbor, inf):
                     cost_so_far[neighbor] = new_cost
                     heuristic = hypot(goal_cell[0] - neighbor[0], goal_cell[1] - neighbor[1])
