@@ -1,7 +1,7 @@
 import unittest
 from math import pi
 
-from social import (activity_space, intersects, length_inside, occupancy,
+from social import (activity_space, avoidable_crossing, intersects, length_inside, occupancy,
                     budget_cost, assignment_cost, select_responder)
 
 
@@ -38,6 +38,24 @@ class SocialTests(unittest.TestCase):
             "far": assignment_cost(far_free, 0.45, 0.0, self.zone, [], "working"),
         }
         self.assertEqual(select_responder(costs), "far")
+
+    def test_avoidable_crossing_allows_direct_final_approach(self):
+        square = [(0, 0), (2, 0), (2, 2), (0, 2)]
+        goal = (1, 1)
+        path = [(3, 1), (2, 1), goal]
+        self.assertEqual(avoidable_crossing(path, square, (0, 1), goal), 0.0)
+        self.assertAlmostEqual(avoidable_crossing(
+            path, square, (0, 1), goal, mode="length"), 0.0)
+
+    def test_avoidable_crossing_flags_wrong_side_entry_and_detour(self):
+        square = [(0, 0), (2, 0), (2, 2), (0, 2)]
+        goal = (1, 1)
+        wrong_side = [(-1, 1), (0, 1), goal]
+        detour = [(3, 1), (2, 1), (0.5, 1), goal]
+        self.assertEqual(avoidable_crossing(wrong_side, square, (0, 1), goal), 1.0)
+        self.assertGreater(avoidable_crossing(
+            wrong_side, square, (0, 1), goal, mode="length"), 0.0)
+        self.assertEqual(avoidable_crossing(detour, square, (0, 1), goal), 1.0)
 
 
 if __name__ == "__main__":

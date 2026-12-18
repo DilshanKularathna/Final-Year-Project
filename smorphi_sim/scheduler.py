@@ -4,7 +4,7 @@ from dataclasses import dataclass
 from math import hypot, inf
 
 from social import (
-    APPROACH_ALLOWANCE, W1, W2, W3, assignment_cost, length_inside,
+    APPROACH_ALLOWANCE, W1, W2, W3, assignment_cost, avoidable_crossing, length_inside,
     occupancy,
 )
 
@@ -30,13 +30,16 @@ class WarehouseTask:
 
 
 class TaskScheduler:
-    def __init__(self, planner, allocator: str = "auction", w2=W2, w3=W3):
+    def __init__(self, planner, allocator: str = "auction", w2=W2, w3=W3, crossing="binary"):
         if allocator not in {"auction", "nearest", "proposed"}:
             raise ValueError(f"Unknown allocator: {allocator}")
         self.planner = planner
         self.allocator = allocator
         self.w2 = float(w2)
         self.w3 = float(w3)
+        if crossing not in {"binary", "avoidable", "avoidable_length"}:
+            raise ValueError(f"Unknown crossing mode: {crossing}")
+        self.crossing = crossing
         self.tasks: list[WarehouseTask] = []
         self.assignments: dict[str, WarehouseTask] = {}
         self.completed: list[WarehouseTask] = []
@@ -183,11 +186,17 @@ class TaskScheduler:
         occ = occupancy(others, polygon)
         cost = assignment_cost(
             path, ROBOT_SPEED, preempt, polygon, others, activity,
-            w2=self.w2, w3=self.w3,
+            w2=self.w2, w3=self.w3, crossing=self.crossing,
+            human_position=self.human_position,
         )
+        x_avoidable = avoidable_crossing(path, polygon, self.human_position, goal, mode="binary")
+        x_avoidable_length = avoidable_crossing(path, polygon, self.human_position, goal, mode="length")
         self._record_event(
             "help_candidate_cost", task, self.dispatch_time,
-            robot_id=name, T_travel=travel, T_preempt=preempt, X=crosses,
+            robot_id=name, T_travel=travel, T_preempt=preempt,
+            X=crosses if self.crossing == "binary" else (x_avoidable if self.crossing == "avoidable" else x_avoidable_length),
+            X_binary=crosses, X_avoidable=x_avoidable, X_avoidable_length=x_avoidable_length,
+            crossing_mode=self.crossing,
             weighted_preempt=self.w2 * preempt, weighted_crossing=self.w3 * crosses,
             crossing_length_m=crossing_length, occupancy=occ,
             total_cost=cost, path_length_m=self.planner.path_length(path),

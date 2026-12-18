@@ -239,6 +239,7 @@ def run(
     budget: str = "none",
     w2: float = 0.5,
     w3: float = 5.0,
+    crossing: str = "binary",
 ):
     model = mujoco.MjModel.from_xml_path(str(MODEL_PATH))
     data = mujoco.MjData(model)
@@ -250,7 +251,7 @@ def run(
     mujoco.mj_forward(model, data)
 
     perception = WarehousePerception(model, sigma=0.02, seed=seed)
-    scheduler = TaskScheduler(planner, allocator=allocator, w2=w2, w3=w3)
+    scheduler = TaskScheduler(planner, allocator=allocator, w2=w2, w3=w3, crossing=crossing)
     worker_heading = -np.pi / 2  # standing: facing the south wall, as at a rack
     initial_tasks = create_random_tasks(scenario_spec) if scenario_spec is not None else create_tasks()
     for task in initial_tasks:
@@ -759,10 +760,15 @@ def main():
     parser.add_argument("--budget", choices=("none", "soft"), default="none", help="proxemic budget")
     parser.add_argument("--w2", type=float, default=0.5, help="T1 preemption weight (diagnostic override)")
     parser.add_argument("--w3", type=float, default=5.0, help="T1 crossing weight (diagnostic override)")
+    parser.add_argument(
+        "--crossing", choices=("binary", "avoidable", "avoidable_length"), default="binary",
+        help="post hoc crossing term variant (binary preserves original X)",
+    )
     args = parser.parse_args()
     if args.duration <= 0.0:
         parser.error("--duration must be positive")
-    run(args.duration, args.viewer, args.seed, args.allocator, args.scenario, args.budget, args.w2, args.w3)
+    run(args.duration, args.viewer, args.seed, args.allocator, args.scenario, args.budget,
+        args.w2, args.w3, args.crossing)
 
 
 if __name__ == "__main__":

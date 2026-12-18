@@ -2,7 +2,7 @@
 
 No MuJoCo imports. All numbers are PROVISIONAL, not taken from the literature.
 """
-from math import cos, sin, pi, dist, ceil
+from math import cos, sin, pi, dist, ceil, hypot
 
 ZONES = {  # metres from the worker's centre: (front, sides, back)
     "working": (1.4, 1.6, 1.8),
@@ -60,6 +60,82 @@ def length_inside(path, polygon, step=0.02):
     return total
 
 
+def _cross(a, b):
+    return a[0] * b[1] - a[1] * b[0]
+
+
+def _ray_polygon_intersections(origin, direction, polygon):
+    hits = []
+    for a, b in zip(polygon, polygon[1:] + polygon[:1]):
+        edge = (b[0] - a[0], b[1] - a[1])
+        offset = (a[0] - origin[0], a[1] - origin[1])
+        denominator = _cross(direction, edge)
+        if abs(denominator) <= 1e-12:
+            continue
+        t = _cross(offset, edge) / denominator
+        u = _cross(offset, direction) / denominator
+        if t >= -1e-9 and -1e-9 <= u <= 1.0 + 1e-9:
+            hits.append((max(0.0, t), (origin[0] + max(0.0, t) * direction[0],
+                                         origin[1] + max(0.0, t) * direction[1])))
+    return [point for _, point in sorted(hits, key=lambda hit: hit[0])]
+
+
+def _path_last_entry(path, polygon):
+    """Return the last outside-to-inside crossing on a polyline."""
+    last_entry = None
+    for a, b in zip(path, path[1:]):
+        direction = (b[0] - a[0], b[1] - a[1])
+        hits = []
+        for p, q in zip(polygon, polygon[1:] + polygon[:1]):
+            edge = (q[0] - p[0], q[1] - p[1])
+            offset = (p[0] - a[0], p[1] - a[1])
+            denominator = _cross(direction, edge)
+            if abs(denominator) <= 1e-12:
+                continue
+            t = _cross(offset, edge) / denominator
+            u = _cross(offset, direction) / denominator
+            if -1e-9 <= t <= 1.0 + 1e-9 and -1e-9 <= u <= 1.0 + 1e-9:
+                hits.append(max(0.0, min(1.0, t)))
+        for t in sorted(set(hits)):
+            after = min(1.0, t + 1e-6)
+            sample = (a[0] + after * direction[0], a[1] + after * direction[1])
+            if intersects(sample, polygon):
+                last_entry = (a[0] + t * direction[0], a[1] + t * direction[1])
+    return last_entry
+
+
+def avoidable_crossing(path, polygon, human_position, approach_pose, tolerance=0.15, mode="binary"):
+    """Post hoc X variant: discount the intended straight final approach into A_h.
+
+    ``binary`` returns 1 for a wrong-side entry or excess in-zone path; ``length``
+    returns that excess plus wrong-side entry distance, in metres.
+    """
+    if not path or not polygon:
+        return 0.0
+    goal = tuple(map(float, approach_pose))
+    outward = (goal[0] - human_position[0], goal[1] - human_position[1])
+    norm = hypot(*outward)
+    if norm <= 1e-12:
+        return 0.0
+    outward = (outward[0] / norm, outward[1] / norm)
+    intended_hits = _ray_polygon_intersections(goal, outward, polygon)
+    if not intended_hits:
+        return 0.0
+    intended_entry = intended_hits[0]
+    final_length = hypot(goal[0] - intended_entry[0], goal[1] - intended_entry[1])
+    actual_entry = _path_last_entry(path, polygon)
+    if actual_entry is None:
+        return 0.0
+    entry_deviation = hypot(actual_entry[0] - intended_entry[0], actual_entry[1] - intended_entry[1])
+    excess = max(0.0, length_inside(path, polygon) - final_length)
+    avoidable_length = max(0.0, excess - tolerance) + max(0.0, entry_deviation - tolerance)
+    if mode == "length":
+        return avoidable_length
+    if mode != "binary":
+        raise ValueError(f"Unknown avoidable crossing mode: {mode}")
+    return float(avoidable_length > 0.0)
+
+
 def occupancy(robot_positions, polygon):
     return sum(intersects(p, polygon, ROBOT_RADIUS) for p in robot_positions)
 
@@ -68,7 +144,8 @@ def budget_cost(occ, k, lam=LAMBDA):
     return 0.0 if occ < k else lam * (occ - k + 1)
 
 
-def assignment_cost(path, speed, preempt_s, polygon, others, activity, w2=W2, w3=W3):
+def assignment_cost(path, speed, preempt_s, polygon, others, activity, w2=W2, w3=W3,
+                    crossing="binary", human_position=None):
     """C(i,h) in seconds, plus the budget penalty if this path enters A_h.
 
     preempt_s: remaining time of the robot's current task (0 if idle).
@@ -76,7 +153,15 @@ def assignment_cost(path, speed, preempt_s, polygon, others, activity, w2=W2, w3
     """
     travel = sum(dist(a, b) for a, b in zip(path, path[1:])) / speed
     inside = length_inside(path, polygon)
-    crosses = 1.0 if inside > APPROACH_ALLOWANCE else 0.0
+    x_binary = 1.0 if inside > APPROACH_ALLOWANCE else 0.0
+    if crossing == "binary":
+        crosses = x_binary
+    elif crossing == "avoidable":
+        crosses = avoidable_crossing(path, polygon, human_position, path[-1], mode="binary")
+    elif crossing == "avoidable_length":
+        crosses = avoidable_crossing(path, polygon, human_position, path[-1], mode="length")
+    else:
+        raise ValueError(f"Unknown crossing mode: {crossing}")
     penalty = budget_cost(occupancy(others, polygon), CAPACITY[activity]) if inside > 0 else 0.0
     return W1 * travel + w2 * preempt_s + w3 * crosses + penalty
 
