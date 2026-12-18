@@ -7,6 +7,7 @@ from social import (
     APPROACH_ALLOWANCE, W1, W2, W3, assignment_cost, avoidable_crossing, length_inside,
     occupancy,
 )
+from motion_baseline import motion_cost
 
 ROBOT_SPEED = 0.65
 
@@ -31,7 +32,7 @@ class WarehouseTask:
 
 class TaskScheduler:
     def __init__(self, planner, allocator: str = "auction", w2=W2, w3=W3, crossing="binary"):
-        if allocator not in {"auction", "nearest", "proposed"}:
+        if allocator not in {"auction", "nearest", "proposed", "motion"}:
             raise ValueError(f"Unknown allocator: {allocator}")
         self.planner = planner
         self.allocator = allocator
@@ -99,13 +100,43 @@ class TaskScheduler:
 
         return total_distance + total_safety + self.single_unit_morph_cost - 2.0 * task.priority
 
-    def dispatch(self, robot_positions, human_position, now: float = 0.0):
+    def dispatch(self, robot_positions, human_position, now: float = 0.0, human_velocity=(0.0, 0.0)):
         self.dispatch_time = now
+        if self.allocator == "motion":
+            self.human_position = human_position
+            self.human_velocity = human_velocity
+            self._dispatch_motion(robot_positions, now)
+            return
         if self.allocator in ("nearest", "proposed"):
             self.human_position = human_position
             self._dispatch_nearest(robot_positions, now)
         else:
             self._dispatch_auction(robot_positions, human_position, now)
+
+    def _dispatch_motion(self, robot_positions, now):
+        urgent = sorted((t for t in self.tasks if not t.completed and t.assigned_robot is None
+                         and t.kind == "HUMAN_HELP"), key=lambda t: -t.priority)
+        for task in urgent:
+            eligible = []
+            for name, pos in robot_positions.items():
+                current = self.assignments.get(name)
+                can_interrupt = current is not None and current.kind != "HUMAN_HELP" and current.priority < task.priority
+                if current is not None and not can_interrupt:
+                    continue
+                others = [p for n, p in robot_positions.items() if n != name]
+                path = self.planner.plan(pos, task.goal(), self.human_position, others)
+                score = motion_cost(path, self.human_position, self.human_velocity)
+                eligible.append((score, name, current))
+            if not eligible:
+                continue
+            _, name, displaced = min(eligible, key=lambda x: (x[0], x[1]))
+            if displaced is not None:
+                self.assignments.pop(name)
+                displaced.assigned_robot = None
+                self._record_event("task_preempted", displaced, now, robot_id=name, interrupted_by=task.task_id)
+            self._assign(name, task, now)
+        # Delivery allocation remains the existing nearest-distance queue rule.
+        self._dispatch_nearest(robot_positions, now)
 
     def _dispatch_nearest(self, robot_positions, now):
         urgent = sorted(

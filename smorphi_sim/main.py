@@ -432,7 +432,10 @@ def run(
                 activity = "walking" if walking else "working"
                 zone = activity_space(snapshot.human_position, worker_heading, activity)
                 scheduler.zone = (zone, activity)
-                scheduler.dispatch(robot_positions, snapshot.human_position, now=sim_time)
+                scheduler.dispatch(
+                    robot_positions, snapshot.human_position, now=sim_time,
+                    human_velocity=snapshot.human_velocity,
+                )
                 write_task_events(run_log_file, scheduler, run_id, allocator, seed)
 
                 random_yield_robots = set()
@@ -749,7 +752,7 @@ def main():
     parser.add_argument("--seed", type=int, default=7, help="random seed for perception noise")
     parser.add_argument(
         "--allocator",
-        choices=("auction", "nearest", "proposed"),
+        choices=("auction", "nearest", "proposed", "motion"),
         default="auction",
         help="task allocator (default: auction)",
     )

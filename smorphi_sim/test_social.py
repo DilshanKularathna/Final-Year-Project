@@ -4,6 +4,7 @@ from math import pi
 from social import (ACTIVITY_RADII, activity_scaled_space, activity_space, avoidable_crossing, intersects, length_inside, occupancy,
                     budget_cost, assignment_cost, select_responder)
 from readiness import readiness
+from motion_baseline import motion_cost
 
 
 class SocialTests(unittest.TestCase):
@@ -70,6 +71,11 @@ class SocialTests(unittest.TestCase):
             points = activity_scaled_space((0.0, 0.0), activity)
             self.assertEqual(len(points), 32)
             self.assertAlmostEqual(max((x * x + y * y) ** 0.5 for x, y in points), radius)
+
+    def test_motion_baseline_prefers_path_near_predicted_worker(self):
+        near = motion_cost([(0, 0), (2, 0)], (0, 0), (0, 0.25))
+        far = motion_cost([(0, 3), (2, 3)], (0, 0), (0, 0.25))
+        self.assertLess(near, far)
 
 
 if __name__ == "__main__":
