@@ -15,7 +15,8 @@ import numpy as np
 
 from perception import WarehousePerception
 from planner import WarehousePlanner
-from random_scenario import create_random_scenario
+from random_scenario import create_busy_scenario, create_random_scenario
+from readiness import readiness
 from scheduler import TaskScheduler, WarehouseTask
 from social import (CAPACITY, LAMBDA, ROBOT_RADIUS, activity_space, activity_scaled_space,
                     budget_cost, capacity_for_activity, intersects, occupancy)
@@ -49,7 +50,9 @@ def write_metrics(simulated_seconds, scheduler, minimum_distance):
         "warehouse_deliveries_completed": delivery_count,
         "throughput_tasks_per_min": round(delivery_count / minutes, 3) if minutes else 0.0,
         "human_requests_handled": len(scheduler.request_wait_times),
-        "mean_request_wait_seconds": round(float(np.mean(scheduler.request_wait_times)), 3)
+        "mean_request_wait_seconds": round(float(np.mean(scheduler.trigger_wait_times)), 3)
+        if scheduler.trigger_wait_times else 0.0,
+        "mean_true_onset_wait_seconds": round(float(np.mean(scheduler.request_wait_times)), 3)
         if scheduler.request_wait_times else 0.0,
         "max_request_wait_seconds": round(max(scheduler.request_wait_times), 3)
         if scheduler.request_wait_times else 0.0,
@@ -98,15 +101,14 @@ def write_run_summary(
     robot_seconds_near_worker,
     maximum_robots_near_worker,
     log_path,
+    false_dispatch_intrusion=0.0,
 ):
     help_tasks = [task for task in scheduler.tasks if task.kind == "HUMAN_HELP"]
     completed_help_tasks = [task for task in scheduler.completed if task.kind == "HUMAN_HELP"]
     request_count = len(help_tasks)
     completed_request_count = len(completed_help_tasks)
-    wait_time = (
-        round(float(np.mean(scheduler.request_wait_times)), 3)
-        if scheduler.request_wait_times else ""
-    )
+    wait_time = round(float(np.mean(scheduler.trigger_wait_times)), 3) if scheduler.trigger_wait_times else ""
+    true_wait_time = round(float(np.mean(scheduler.request_wait_times)), 3) if scheduler.request_wait_times else ""
     delivery_count = sum(task.kind == "DELIVERY" for task in scheduler.completed)
     row = {
         "allocator": allocator,
@@ -117,6 +119,9 @@ def write_run_summary(
         "help_requests_completed": completed_request_count,
         "help_requests_unanswered": request_count - completed_request_count,
         "mean_help_wait_seconds": wait_time,
+        "mean_true_onset_wait_seconds": true_wait_time,
+        "false_dispatches": sum(task.false_dispatch for task in help_tasks),
+        "false_dispatch_intrusion_robot_seconds": round(false_dispatch_intrusion, 3),
         "deliveries_completed": delivery_count,
         "robot_seconds_within_1_2m": round(robot_seconds_near_worker, 3),
         "max_robots_within_1_2m": maximum_robots_near_worker,
@@ -242,6 +247,9 @@ def run(
     w3: float = 5.0,
     crossing: str = "binary",
     space: str = "fixed",
+    trigger: str = "rule",
+    request_interval: float = 40.0,
+    theta_r: float = 0.6,
 ):
     model = mujoco.MjModel.from_xml_path(str(MODEL_PATH))
     data = mujoco.MjData(model)
@@ -249,6 +257,9 @@ def run(
     scenario_spec = None
     if scenario == "random":
         scenario_spec = create_random_scenario(seed, duration, planner, ROBOT_NAMES)
+    elif scenario == "busy":
+        scenario_spec = create_busy_scenario(seed, duration, planner, ROBOT_NAMES, request_interval)
+    if scenario_spec is not None:
         set_random_initial_positions(model, data, scenario_spec)
     mujoco.mj_forward(model, data)
 
@@ -290,6 +301,12 @@ def run(
     human_phase = 0
     shelf_pause_until = 0.0
     request_created = False
+    scripted_need_onset = None
+    stationary_since = None
+    fuzzy_false_latched = False
+    fuzzy_created_ids = set()
+    false_task_ids = set()
+    false_dispatch_intrusion = 0.0
     random_waypoint_index = 1
     random_dwell_until = (
         scenario_spec.worker_dwell_seconds[0] if scenario_spec is not None else 0.0
@@ -344,10 +361,13 @@ def run(
                     ):
                         request_time = scenario_spec.help_request_times[random_request_index]
                         help_goal = (float(human_position[0] - 1.0), float(human_position[1]))
-                        scheduler.add_task(WarehouseTask(
-                            f"human_help_{random_request_index + 1}", "HUMAN_HELP", None,
-                            help_goal, 10.0, request_time,
-                        ))
+                        task_id = f"human_help_{random_request_index + 1}"
+                        run_log_file.write(json.dumps({"record_type": "help_need_onset", "run_id": run_id,
+                            "seed": seed, "task_id": task_id, "time": request_time,
+                            "worker_pose": [float(human_position[0]), float(human_position[1])]}) + "\n")
+                        if trigger == "rule" and task_id not in fuzzy_created_ids:
+                            scheduler.add_task(WarehouseTask(task_id, "HUMAN_HELP", None, help_goal,
+                                10.0, request_time, triggered_at=request_time, true_onset=request_time))
                         random_request_stop_until = max(
                             random_request_stop_until,
                             request_time + scenario_spec.help_stop_seconds[random_request_index],
@@ -369,6 +389,10 @@ def run(
                         human_target = human_waypoints[1]
                         if np.linalg.norm(human_target - human_position) < 0.12:
                             human_phase = 3
+                            scripted_need_onset = sim_time
+                            run_log_file.write(json.dumps({"record_type": "help_need_onset", "run_id": run_id,
+                                "seed": seed, "task_id": "human_help_1", "time": sim_time,
+                                "worker_pose": [float(human_position[0]), float(human_position[1])]}) + "\n")
                             human_target = None
                     elif human_phase == 4:
                         human_target = human_waypoints[2]
@@ -399,19 +423,6 @@ def run(
                 data.ctrl[human_actuators["x"]] = human_velocity[0]
                 data.ctrl[human_actuators["y"]] = human_velocity[1]
 
-                if scenario_spec is None and snapshot.human_intent == "REQUESTING_HELP" and not request_created:
-                    help_goal = (float(human_position[0] - 1.0), float(human_position[1]))
-                    scheduler.add_task(
-                        WarehouseTask(
-                            f"human_help_{len(scheduler.request_wait_times) + 1}",
-                            "HUMAN_HELP",
-                            None,
-                            help_goal,
-                            10.0,
-                            sim_time,
-                        )
-                    )
-                    request_created = True
                 robot_positions = {
                     name: data.xpos[robot["body_id"], :2].copy()
                     for name, robot in robots.items()
@@ -433,6 +444,62 @@ def run(
                 )
                 activity = "walking" if walking else "working"
                 activity_label = snapshot.human_intent
+                if (trigger == "rule" and scenario_spec is None
+                        and snapshot.human_intent == "REQUESTING_HELP" and not request_created):
+                    onset = scripted_need_onset if scripted_need_onset is not None else sim_time
+                    help_goal = (float(human_position[0] - 1.0), float(human_position[1]))
+                    scheduler.add_task(WarehouseTask(
+                        f"human_help_{len(scheduler.request_wait_times) + 1}", "HUMAN_HELP", None,
+                        help_goal, 10.0, onset, triggered_at=sim_time, true_onset=onset,
+                    ))
+                    request_created = True
+                if trigger == "fuzzy":
+                    speed = float(np.linalg.norm(snapshot.human_velocity))
+                    stationary_since = sim_time if speed > 0.12 or stationary_since is None else stationary_since
+                    nearest = min(robot_positions.values(), key=lambda p: float(np.linalg.norm(p-human_position)))
+                    toward = np.asarray(nearest) - human_position
+                    facing = np.asarray((np.cos(worker_heading), np.sin(worker_heading)))
+                    orientation = (max(0.0, float(np.dot(facing, toward) / max(np.linalg.norm(toward), 1e-9))) + 1.0) / 2.0
+                    dwell = max(0.0, sim_time - stationary_since)
+                    upcoming = next((t for t in (scenario_spec.help_request_times if scenario_spec else ())
+                                     if t - 1.0 <= sim_time <= t + 0.5), None)
+                    true_need = (human_phase == 3) if scenario_spec is None else (
+                        any(onset <= sim_time <= onset + stop for onset, stop in
+                            zip(scenario_spec.help_request_times, scenario_spec.help_stop_seconds)))
+                    gesture = 1.0 if true_need or upcoming is not None else 0.0
+                    r_h = readiness(dwell, orientation, activity_label, gesture)
+                    if r_h < 0.6:
+                        fuzzy_false_latched = False
+                    if r_h >= theta_r and not fuzzy_false_latched:
+                        onset = scripted_need_onset if scenario_spec is None and true_need else upcoming
+                        if scenario_spec is not None and true_need:
+                            onset = max(t for t in scenario_spec.help_request_times if t <= sim_time)
+                        is_false = not true_need and upcoming is None
+                        task_id = (f"human_help_{scenario_spec.help_request_times.index(onset)+1}"
+                                   if scenario_spec is not None and onset in scenario_spec.help_request_times
+                                   else f"human_help_{len(scheduler.request_wait_times)+1}")
+                        if is_false:
+                            task = WarehouseTask(f"false_{task_id}_{sim_time:.1f}", "HUMAN_HELP", None,
+                                (float(human_position[0]-1.0), float(human_position[1])), 10.0,
+                                sim_time, triggered_at=sim_time, false_dispatch=True)
+                            scheduler.add_task(task)
+                            false_task_ids.add(task.task_id)
+                            fuzzy_false_latched = True
+                        elif task_id not in fuzzy_created_ids:
+                            created = sim_time if onset is None else onset
+                            task = WarehouseTask(task_id, "HUMAN_HELP", None,
+                                (float(human_position[0]-1.0), float(human_position[1])), 10.0,
+                                created, triggered_at=sim_time, true_onset=onset)
+                            scheduler.add_task(task)
+                            fuzzy_created_ids.add(task_id)
+                            fuzzy_false_latched = True
+                            if scenario_spec is None:
+                                request_created = True
+                        else:
+                            fuzzy_false_latched = True
+                        run_log_file.write(json.dumps({"record_type": "readiness", "run_id": run_id,
+                            "time": sim_time, "r_h": r_h, "theta_r": theta_r, "gesture": gesture,
+                            "orientation": orientation, "dwell_s": dwell, "false_dispatch": is_false}) + "\n")
                 zone = (activity_scaled_space(snapshot.human_position, activity_label)
                         if space == "activity" else activity_space(snapshot.human_position, worker_heading, activity))
                 budget_activity = activity_label if space == "activity" else activity
@@ -442,6 +509,8 @@ def run(
                     human_velocity=snapshot.human_velocity,
                 )
                 write_task_events(run_log_file, scheduler, run_id, allocator, seed)
+                if any(task.task_id in false_task_ids for task in scheduler.assignments.values()):
+                    false_dispatch_intrusion += occupancy(robot_positions.values(), zone) * CONTROL_PERIOD
 
                 random_yield_robots = set()
                 if scenario_spec is not None:
@@ -750,6 +819,7 @@ def run(
         robot_seconds_near_worker,
         maximum_robots_near_worker,
         run_log_path,
+        false_dispatch_intrusion,
     )
 
 
@@ -766,7 +836,7 @@ def main():
     )
     parser.add_argument(
         "--scenario",
-        choices=("scripted", "random"),
+        choices=("scripted", "random", "busy"),
         default="scripted",
         help="scenario generator (default: scripted)",
     )
@@ -778,11 +848,14 @@ def main():
         help="post hoc crossing term variant (binary preserves original X)",
     )
     parser.add_argument("--space", choices=("fixed", "activity"), default="fixed")
+    parser.add_argument("--trigger", choices=("rule", "fuzzy"), default="rule")
+    parser.add_argument("--theta-r", type=float, default=0.6)
+    parser.add_argument("--request-interval", type=float, default=40.0)
     args = parser.parse_args()
     if args.duration <= 0.0:
         parser.error("--duration must be positive")
     run(args.duration, args.viewer, args.seed, args.allocator, args.scenario, args.budget,
-        args.w2, args.w3, args.crossing, args.space)
+        args.w2, args.w3, args.crossing, args.space, args.trigger, args.request_interval, args.theta_r)
 
 
 if __name__ == "__main__":

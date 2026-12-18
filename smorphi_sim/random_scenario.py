@@ -1,6 +1,6 @@
 """Seeded random scenario generation and static reachability checks."""
 
-from dataclasses import asdict, dataclass
+from dataclasses import asdict, dataclass, replace
 from math import dist
 
 import numpy as np
@@ -153,3 +153,16 @@ def create_random_scenario(seed: int, duration: float, planner, robot_names):
         work_spots=work_spots,
         deliveries=tuple(deliveries),
     )
+
+
+def create_busy_scenario(seed: int, duration: float, planner, robot_names, request_interval=40.0):
+    """Busy-worker stand-in: shelf work, aisle traffic, and recurring help needs."""
+    if request_interval <= 0:
+        raise ValueError("request_interval must be positive")
+    base = create_random_scenario(seed, duration, planner, robot_names)
+    onsets = tuple(float(t) for t in np.arange(30.0, duration, request_interval))
+    waypoints = (base.worker_start, (-0.05, -1.12), (3.0, -3.0), (-0.05, -1.12), (3.0, -3.0))
+    dwell = (3.0, 6.0, 2.0, 4.0, 2.0)
+    stops = tuple(8.0 for _ in onsets)
+    return replace(base, worker_waypoints=waypoints, worker_dwell_seconds=dwell,
+                   help_request_times=onsets, help_stop_seconds=stops)

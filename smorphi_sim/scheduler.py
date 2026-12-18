@@ -23,6 +23,9 @@ class WarehouseTask:
     stage: str = "pickup"
     assigned_robot: str | None = None
     completed: bool = False
+    triggered_at: float | None = None
+    true_onset: float | None = None
+    false_dispatch: bool = False
 
     def goal(self):
         if self.kind == "HUMAN_HELP":
@@ -45,6 +48,7 @@ class TaskScheduler:
         self.assignments: dict[str, WarehouseTask] = {}
         self.completed: list[WarehouseTask] = []
         self.request_wait_times: list[float] = []
+        self.trigger_wait_times: list[float] = []
         self.events: list[dict] = []
         # The selected robots have a fixed single-unit body and no hinge actuators.
         self.single_unit_morph_cost = 0.0
@@ -54,7 +58,11 @@ class TaskScheduler:
         if any(existing.task_id == task.task_id for existing in self.tasks):
             return
         self.tasks.append(task)
-        self._record_event("task_created", task, task.created_at)
+        self._record_event(
+            "task_created", task, task.triggered_at if task.triggered_at is not None else task.created_at,
+            true_onset=task.true_onset, triggered_at=task.triggered_at,
+            false_dispatch=task.false_dispatch,
+        )
 
     def _record_event(self, event_type, task, now, **details):
         self.events.append({
@@ -314,7 +322,9 @@ class TaskScheduler:
         self.completed.append(task)
         self._record_event("task_completed", task, now, robot_id=robot_name)
         if task.kind == "HUMAN_HELP":
-            self.request_wait_times.append(max(0.0, now - task.created_at))
+            self.request_wait_times.append(now - task.created_at)
+            if task.triggered_at is not None:
+                self.trigger_wait_times.append(max(0.0, now - task.triggered_at))
         return "COMPLETED"
 
     def task_for(self, robot_name: str):
