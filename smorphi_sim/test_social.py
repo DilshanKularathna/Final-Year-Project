@@ -3,6 +3,7 @@ from math import pi
 
 from social import (activity_space, avoidable_crossing, intersects, length_inside, occupancy,
                     budget_cost, assignment_cost, select_responder)
+from readiness import readiness
 
 
 class SocialTests(unittest.TestCase):
@@ -56,6 +57,13 @@ class SocialTests(unittest.TestCase):
         self.assertGreater(avoidable_crossing(
             wrong_side, square, (0, 1), goal, mode="length"), 0.0)
         self.assertEqual(avoidable_crossing(detour, square, (0, 1), goal), 1.0)
+
+    def test_readiness_is_monotone_in_dwell_and_orientation(self):
+        for activity, gesture in (("IDLE", 0.0), ("SHELF_PICKING", 0.2)):
+            dwell_values = [readiness(i * 0.4, 0.55, activity, gesture) for i in range(21)]
+            orient_values = [readiness(4.0, i / 20, activity, gesture) for i in range(21)]
+            self.assertTrue(all(a <= b + 1e-9 for a, b in zip(dwell_values, dwell_values[1:])))
+            self.assertTrue(all(a <= b + 1e-9 for a, b in zip(orient_values, orient_values[1:])))
 
 
 if __name__ == "__main__":
