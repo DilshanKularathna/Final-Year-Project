@@ -21,18 +21,20 @@ METHODS = {"nearest": ("nearest", "none", 0.5, 5.0),
            "proposed": ("proposed", "none", 0.5, 5.0),
            "proposed+budget": ("proposed", "soft", 0.5, 5.0),
            "nearest+budget": ("nearest", "soft", 0.5, 5.0),
-           "proposed-w2w3-zero": ("proposed", "none", 0.0, 0.0),
-           "proposed-w3-zero": ("proposed", "none", 0.5, 0.0)}
+           "proposed-avoidable": ("proposed", "none", 0.5, 5.0, "avoidable"),
+           "proposed-avoidable+budget": ("proposed", "soft", 0.5, 5.0, "avoidable")}
 DURATION = 180
 
 
 def run(job):
     seed, method = job
-    allocator, budget, w2, w3 = METHODS[method]
+    params = METHODS[method]
+    allocator, budget, w2, w3 = params[:4]
+    crossing = params[4] if len(params) > 4 else "binary"
     out = subprocess.run(
         [sys.executable, "main.py", "--duration", str(DURATION), "--seed", str(seed),
          "--allocator", allocator, "--budget", budget, "--scenario", "random",
-         "--w2", str(w2), "--w3", str(w3)],
+         "--w2", str(w2), "--w3", str(w3), "--crossing", crossing],
         cwd=HERE, capture_output=True, text=True,
         env={**os.environ, "SMORPHI_OUTPUT_DIR": str(HERE / "results")})
     if out.returncode:
@@ -88,8 +90,8 @@ def main():
               + f"{min(r['closest_m'] for r in rows):10.2f}{max(r['longest_stall_s'] for r in rows):13.1f}")
     print("\nPaired difference per seed, mean +/- 95% interval (negative = lower)")
     for a, b in (("proposed", "nearest"), ("proposed+budget", "proposed"), ("proposed+budget", "nearest"),
-                 ("nearest+budget", "nearest"), ("proposed-w2w3-zero", "nearest"),
-                 ("proposed-w3-zero", "nearest")):
+                 ("nearest+budget", "nearest"), ("proposed-avoidable", "nearest"),
+                 ("proposed-avoidable+budget", "nearest+budget")):
         text = []
         for k in keys:
             d = [by[s, a][k] - by[s, b][k] for s in seeds]

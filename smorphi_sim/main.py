@@ -258,6 +258,8 @@ def run(
         scheduler.add_task(task)
 
     label = allocator + ("+budget" if budget == "soft" else "")
+    if crossing != "binary":
+        label += f"+X-{crossing}-posthoc"
     run_id = f"{scenario}_{label}_seed{seed}_{time.strftime('%Y%m%dT%H%M%S')}_{uuid.uuid4().hex[:8]}"
     RUN_LOG_DIR.mkdir(parents=True, exist_ok=True)
     OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
