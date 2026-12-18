@@ -1,0 +1,10 @@
+{
+  "duration": 180,
+  "seeds": "101-200",
+  "workers": 4,
+  "methods": ["proposed"],
+  "scenarios": ["busy"],
+  "budgets": ["none"],
+  "grid": {},
+  "output_csv": "results/final_results.csv"
+}

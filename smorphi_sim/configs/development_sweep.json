@@ -1,0 +1,27 @@
+{
+  "duration": 180,
+  "seeds": "1-50",
+  "workers": 4,
+  "methods": ["nearest", "proposed", "motion"],
+  "scenarios": ["busy"],
+  "budgets": ["none", "soft"],
+  "grid": {
+    "w1": [1.0],
+    "w2": [0.5],
+    "w3": [5.0],
+    "k": [1],
+    "lambda": [5.0],
+    "theta_r": [0.6],
+    "trigger": ["rule", "fuzzy"],
+    "space": ["fixed", "activity"],
+    "crossing": ["binary"]
+  },
+  "criterion": {
+    "metric": "wait_mean_s",
+    "minimize": true,
+    "deliveries_within_pct": 0.05,
+    "development_seeds": "1-30",
+    "validation_seeds": "31-50"
+  },
+  "output_csv": "results/development_sweep.csv"
+}
