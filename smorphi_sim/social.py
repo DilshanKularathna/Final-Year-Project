@@ -14,6 +14,15 @@ W1, W2, W3, LAMBDA = 1.0, 0.5, 5.0, 5.0
 ROBOT_RADIUS = 0.12        # half the diagonal of a 0.17 m chassis
 APPROACH_ALLOWANCE = 0.8   # path length inside A_h needed to reach the worker
 
+# Placeholder radii in metres; provisional and not literature-derived.
+ACTIVITY_RADII = {
+    "IDLE": 0.9,
+    "SHELF_PICKING": 1.2,
+    "WALKING": 0.7,
+    "REQUESTING_HELP": 0.9,
+}
+ACTIVITY_CAPACITY = {"SHELF_PICKING": 1, "IDLE": 2, "WALKING": 2, "REQUESTING_HELP": 2}
+
 
 def activity_space(pos, heading, activity, n=32):
     """Polygon A_h as a list of (x, y). heading is in radians from +x."""
@@ -26,6 +35,18 @@ def activity_space(pos, heading, activity, n=32):
         points.append((pos[0] + x * cos(heading) - y * sin(heading),
                        pos[1] + x * sin(heading) + y * cos(heading)))
     return points
+
+
+def activity_scaled_space(pos, activity, n=32):
+    """Placeholder circular activity-scaled A_h; default activity_space is unchanged."""
+    radius = ACTIVITY_RADII.get(activity, ACTIVITY_RADII["IDLE"])
+    return [(pos[0] + radius * cos(2 * pi * i / n),
+             pos[1] + radius * sin(2 * pi * i / n)) for i in range(n)]
+
+
+def capacity_for_activity(activity):
+    """Provisional k_h for the activity-scaled space option."""
+    return ACTIVITY_CAPACITY.get(activity, 2)
 
 
 def _segment_distance(p, a, b):

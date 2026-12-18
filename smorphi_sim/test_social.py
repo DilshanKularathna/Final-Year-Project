@@ -1,7 +1,7 @@
 import unittest
 from math import pi
 
-from social import (activity_space, avoidable_crossing, intersects, length_inside, occupancy,
+from social import (ACTIVITY_RADII, activity_scaled_space, activity_space, avoidable_crossing, intersects, length_inside, occupancy,
                     budget_cost, assignment_cost, select_responder)
 from readiness import readiness
 
@@ -64,6 +64,12 @@ class SocialTests(unittest.TestCase):
             orient_values = [readiness(4.0, i / 20, activity, gesture) for i in range(21)]
             self.assertTrue(all(a <= b + 1e-9 for a, b in zip(dwell_values, dwell_values[1:])))
             self.assertTrue(all(a <= b + 1e-9 for a, b in zip(orient_values, orient_values[1:])))
+
+    def test_activity_scaled_space_sizes(self):
+        for activity, radius in ACTIVITY_RADII.items():
+            points = activity_scaled_space((0.0, 0.0), activity)
+            self.assertEqual(len(points), 32)
+            self.assertAlmostEqual(max((x * x + y * y) ** 0.5 for x, y in points), radius)
 
 
 if __name__ == "__main__":
