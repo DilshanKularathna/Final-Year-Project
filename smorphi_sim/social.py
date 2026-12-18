@@ -68,7 +68,7 @@ def budget_cost(occ, k, lam=LAMBDA):
     return 0.0 if occ < k else lam * (occ - k + 1)
 
 
-def assignment_cost(path, speed, preempt_s, polygon, others, activity):
+def assignment_cost(path, speed, preempt_s, polygon, others, activity, w2=W2, w3=W3):
     """C(i,h) in seconds, plus the budget penalty if this path enters A_h.
 
     preempt_s: remaining time of the robot's current task (0 if idle).
@@ -78,7 +78,7 @@ def assignment_cost(path, speed, preempt_s, polygon, others, activity):
     inside = length_inside(path, polygon)
     crosses = 1.0 if inside > APPROACH_ALLOWANCE else 0.0
     penalty = budget_cost(occupancy(others, polygon), CAPACITY[activity]) if inside > 0 else 0.0
-    return W1 * travel + W2 * preempt_s + W3 * crosses + penalty
+    return W1 * travel + w2 * preempt_s + w3 * crosses + penalty
 
 
 def select_responder(costs):

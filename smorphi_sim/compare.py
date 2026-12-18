@@ -17,18 +17,24 @@ from social import activity_space, occupancy
 from verify_stuck import stretches
 
 HERE = Path(__file__).resolve().parent
-METHODS = {"nearest": ("nearest", "none"), "proposed": ("proposed", "none"),
-           "proposed+budget": ("proposed", "soft"), "nearest+budget": ("nearest", "soft")}
+METHODS = {"nearest": ("nearest", "none", 0.5, 5.0),
+           "proposed": ("proposed", "none", 0.5, 5.0),
+           "proposed+budget": ("proposed", "soft", 0.5, 5.0),
+           "nearest+budget": ("nearest", "soft", 0.5, 5.0),
+           "proposed-w2w3-zero": ("proposed", "none", 0.0, 0.0),
+           "proposed-w3-zero": ("proposed", "none", 0.5, 0.0)}
 DURATION = 180
 
 
 def run(job):
     seed, method = job
-    allocator, budget = METHODS[method]
+    allocator, budget, w2, w3 = METHODS[method]
     out = subprocess.run(
         [sys.executable, "main.py", "--duration", str(DURATION), "--seed", str(seed),
-         "--allocator", allocator, "--budget", budget, "--scenario", "random"],
-        cwd=HERE, capture_output=True, text=True)
+         "--allocator", allocator, "--budget", budget, "--scenario", "random",
+         "--w2", str(w2), "--w3", str(w3)],
+        cwd=HERE, capture_output=True, text=True,
+        env={**os.environ, "SMORPHI_OUTPUT_DIR": str(HERE / "results")})
     if out.returncode:
         raise RuntimeError(out.stderr[-2000:])
     line = next(l for l in out.stdout.splitlines() if l.startswith("Run log written to "))
@@ -82,7 +88,8 @@ def main():
               + f"{min(r['closest_m'] for r in rows):10.2f}{max(r['longest_stall_s'] for r in rows):13.1f}")
     print("\nPaired difference per seed, mean +/- 95% interval (negative = lower)")
     for a, b in (("proposed", "nearest"), ("proposed+budget", "proposed"), ("proposed+budget", "nearest"),
-                 ("nearest+budget", "nearest")):
+                 ("nearest+budget", "nearest"), ("proposed-w2w3-zero", "nearest"),
+                 ("proposed-w3-zero", "nearest")):
         text = []
         for k in keys:
             d = [by[s, a][k] - by[s, b][k] for s in seeds]
@@ -91,7 +98,9 @@ def main():
         print(f"  {a} - {b}: " + "; ".join(text))
     changed = sum(by[s, "nearest"]["responders"] != by[s, "proposed"]["responders"] for s in seeds)
     print(f"\nSeeds where the proposed method chose a different responder: {changed}/{len(seeds)}")
-    out = HERE / f"comparison_seeds_{seeds.start}_{seeds.stop - 1}.json"
+    out_dir = HERE / "results"
+    out_dir.mkdir(exist_ok=True)
+    out = out_dir / f"comparison_seeds_{seeds.start}_{seeds.stop - 1}.json"
     out.write_text(json.dumps(results, indent=1))
     print(f"Per-run values saved to {out.name}")
 

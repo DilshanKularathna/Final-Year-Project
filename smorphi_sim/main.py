@@ -3,6 +3,7 @@
 import argparse
 import csv
 import json
+import os
 from contextlib import nullcontext
 from pathlib import Path
 import time
@@ -21,10 +22,11 @@ from traffic import back_off, priority_order
 
 
 HERE = Path(__file__).resolve().parent
+OUTPUT_DIR = Path(os.environ.get("SMORPHI_OUTPUT_DIR", HERE))
 MODEL_PATH = HERE / "warehouse_smorphi.xml"
-METRICS_PATH = HERE / "metrics.csv"
-ALLOCATOR_RESULTS_PATH = HERE / "allocator_results.csv"
-RUN_LOG_DIR = HERE / "run_logs"
+METRICS_PATH = OUTPUT_DIR / "metrics.csv"
+ALLOCATOR_RESULTS_PATH = OUTPUT_DIR / "allocator_results.csv"
+RUN_LOG_DIR = OUTPUT_DIR / "run_logs"
 ROBOT_NAMES = ("r1_single", "r2_single", "r3_single")
 CONTROL_PERIOD = 0.1
 ROBOT_CRUISE_SPEED = 0.65
@@ -235,6 +237,8 @@ def run(
     allocator: str = "auction",
     scenario: str = "scripted",
     budget: str = "none",
+    w2: float = 0.5,
+    w3: float = 5.0,
 ):
     model = mujoco.MjModel.from_xml_path(str(MODEL_PATH))
     data = mujoco.MjData(model)
@@ -246,7 +250,7 @@ def run(
     mujoco.mj_forward(model, data)
 
     perception = WarehousePerception(model, sigma=0.02, seed=seed)
-    scheduler = TaskScheduler(planner, allocator=allocator)
+    scheduler = TaskScheduler(planner, allocator=allocator, w2=w2, w3=w3)
     worker_heading = -np.pi / 2  # standing: facing the south wall, as at a rack
     initial_tasks = create_random_tasks(scenario_spec) if scenario_spec is not None else create_tasks()
     for task in initial_tasks:
@@ -255,6 +259,7 @@ def run(
     label = allocator + ("+budget" if budget == "soft" else "")
     run_id = f"{scenario}_{label}_seed{seed}_{time.strftime('%Y%m%dT%H%M%S')}_{uuid.uuid4().hex[:8]}"
     RUN_LOG_DIR.mkdir(parents=True, exist_ok=True)
+    OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
     run_log_path = RUN_LOG_DIR / f"run_{run_id}.jsonl"
 
     robots = {}
@@ -752,10 +757,12 @@ def main():
         help="scenario generator (default: scripted)",
     )
     parser.add_argument("--budget", choices=("none", "soft"), default="none", help="proxemic budget")
+    parser.add_argument("--w2", type=float, default=0.5, help="T1 preemption weight (diagnostic override)")
+    parser.add_argument("--w3", type=float, default=5.0, help="T1 crossing weight (diagnostic override)")
     args = parser.parse_args()
     if args.duration <= 0.0:
         parser.error("--duration must be positive")
-    run(args.duration, args.viewer, args.seed, args.allocator, args.scenario, args.budget)
+    run(args.duration, args.viewer, args.seed, args.allocator, args.scenario, args.budget, args.w2, args.w3)
 
 
 if __name__ == "__main__":

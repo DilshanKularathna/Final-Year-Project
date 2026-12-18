@@ -30,11 +30,13 @@ class WarehouseTask:
 
 
 class TaskScheduler:
-    def __init__(self, planner, allocator: str = "auction"):
+    def __init__(self, planner, allocator: str = "auction", w2=W2, w3=W3):
         if allocator not in {"auction", "nearest", "proposed"}:
             raise ValueError(f"Unknown allocator: {allocator}")
         self.planner = planner
         self.allocator = allocator
+        self.w2 = float(w2)
+        self.w3 = float(w3)
         self.tasks: list[WarehouseTask] = []
         self.assignments: dict[str, WarehouseTask] = {}
         self.completed: list[WarehouseTask] = []
@@ -179,10 +181,14 @@ class TaskScheduler:
         crossing_length = length_inside(path, polygon)
         crosses = 1.0 if crossing_length > APPROACH_ALLOWANCE else 0.0
         occ = occupancy(others, polygon)
-        cost = assignment_cost(path, ROBOT_SPEED, preempt, polygon, others, activity)
+        cost = assignment_cost(
+            path, ROBOT_SPEED, preempt, polygon, others, activity,
+            w2=self.w2, w3=self.w3,
+        )
         self._record_event(
             "help_candidate_cost", task, self.dispatch_time,
             robot_id=name, T_travel=travel, T_preempt=preempt, X=crosses,
+            weighted_preempt=self.w2 * preempt, weighted_crossing=self.w3 * crosses,
             crossing_length_m=crossing_length, occupancy=occ,
             total_cost=cost, path_length_m=self.planner.path_length(path),
             goal=list(goal), current_task=current.task_id if current else None,
