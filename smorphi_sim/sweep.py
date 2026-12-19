@@ -49,15 +49,42 @@ def expand_jobs(config, seeds):
     names = list(grid)
     values = [v if isinstance(v, list) else [v] for v in grid.values()]
     jobs = []
+    scenarios = config.get("scenarios", ["random"])
+    if "settings" in config:
+        for seed, scenario, setting, combo in itertools.product(
+                seeds, scenarios, config["settings"], itertools.product(*values) if values else [()]):
+            job = dict(zip(names, combo))
+            job.update(config.get("fixed", {}))
+            job.update(setting)
+            job.setdefault("scenario", scenario)
+            job.update(seed=seed, duration=float(config.get("duration", 180)))
+            if job.get("method") != "proposed":
+                job.pop("crossing", None)
+            jobs.append(job)
+        return jobs
     for seed, method, scenario, budget, combo in itertools.product(
             seeds, config.get("methods", ["nearest", "proposed"]),
-            config.get("scenarios", ["random"]), config.get("budgets", ["none"]),
+            scenarios, config.get("budgets", ["none"]),
             itertools.product(*values) if values else [()]):
         job = dict(zip(names, combo))
         job.update(config.get("fixed", {}))
         job.update(seed=seed, method=method, scenario=scenario, budget=budget,
                    duration=float(config.get("duration", 180)))
+        if method != "proposed":
+            job.pop("crossing", None)
         jobs.append(job)
+    return jobs
+
+
+def apply_final_params(jobs, chosen):
+    """Apply selected parameters to proposed jobs while preserving every configured arm."""
+    selected = chosen.get("params", {})
+    parameters = ("w1", "w2", "w3", "k", "lambda", "theta_r")
+    for job in jobs:
+        if job.get("method") == "proposed":
+            for name in parameters:
+                if name in selected:
+                    job[name] = selected[name]
     return jobs
 
 
@@ -86,8 +113,6 @@ def _run_job(job):
         cmd.extend(["--k", str(job["k"])])
     if job.get("lambda") is not None:
         cmd.extend(["--lambda", str(job["lambda"])])
-    if job.get("final_run"):
-        cmd.append("--final")
     env = {**os.environ, "SMORPHI_OUTPUT_DIR": str(output_dir)}
     out = subprocess.run(cmd, cwd=HERE, capture_output=True, text=True, env=env)
     if out.returncode:
@@ -140,24 +165,14 @@ def run(config_path, seeds_arg=None, final=False):
         if not chosen_path.exists():
             raise FileNotFoundError("--final requires results/chosen_params.json")
         chosen = json.loads(chosen_path.read_text(encoding="utf-8"))
-        params = dict(chosen["params"])
-        params["budget"] = chosen.get("budget", "none")
-        params.pop("k_h", None)
-        if "k" in params:
-            params["k"] = params["k"]
-        config["methods"] = [chosen.get("method", "proposed")]
-        config["scenarios"] = [chosen.get("scenario", "random")]
-        config["budgets"] = [chosen.get("budget", "none")]
-        config["grid"] = {}
-        config["fixed"] = params
+        config["_chosen_params"] = chosen
     out_path = Path(config.get("output_csv", "results/sweep.csv"))
     if not out_path.is_absolute():
         out_path = HERE / out_path
     out_path.parent.mkdir(parents=True, exist_ok=True)
     jobs = expand_jobs(config, seeds)
     if final:
-        for job in jobs:
-            job["final_run"] = True
+        jobs = apply_final_params(jobs, config["_chosen_params"])
     done = completed_keys(out_path)
     jobs = [job for job in jobs if job_key(job) not in done]
     if not jobs:
