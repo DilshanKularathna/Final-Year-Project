@@ -54,7 +54,9 @@ def write_metrics(simulated_seconds, scheduler, minimum_distance):
         if scheduler.trigger_wait_times else 0.0,
         "mean_true_onset_wait_seconds": round(float(np.mean(scheduler.request_wait_times)), 3)
         if scheduler.request_wait_times else 0.0,
-        "max_request_wait_seconds": round(max(scheduler.request_wait_times), 3)
+        "max_request_wait_seconds": round(max(scheduler.trigger_wait_times), 3)
+        if scheduler.trigger_wait_times else 0.0,
+        "max_true_onset_wait_seconds": round(max(scheduler.request_wait_times), 3)
         if scheduler.request_wait_times else 0.0,
         "minimum_human_robot_distance_m": round(minimum_distance, 3)
         if np.isfinite(minimum_distance) else "",
@@ -109,6 +111,8 @@ def write_run_summary(
     completed_request_count = len(completed_help_tasks)
     wait_time = round(float(np.mean(scheduler.trigger_wait_times)), 3) if scheduler.trigger_wait_times else ""
     true_wait_time = round(float(np.mean(scheduler.request_wait_times)), 3) if scheduler.request_wait_times else ""
+    max_trigger_wait = round(max(scheduler.trigger_wait_times), 3) if scheduler.trigger_wait_times else ""
+    max_true_wait = round(max(scheduler.request_wait_times), 3) if scheduler.request_wait_times else ""
     delivery_count = sum(task.kind == "DELIVERY" for task in scheduler.completed)
     row = {
         "allocator": allocator,
@@ -120,6 +124,8 @@ def write_run_summary(
         "help_requests_unanswered": request_count - completed_request_count,
         "mean_help_wait_seconds": wait_time,
         "mean_true_onset_wait_seconds": true_wait_time,
+        "max_help_wait_seconds": max_trigger_wait,
+        "max_true_onset_wait_seconds": max_true_wait,
         "false_dispatches": sum(task.false_dispatch for task in help_tasks),
         "false_dispatch_intrusion_robot_seconds": round(false_dispatch_intrusion, 3),
         "deliveries_completed": delivery_count,
@@ -471,7 +477,7 @@ def run(
                         any(onset <= sim_time <= onset + stop for onset, stop in
                             zip(scenario_spec.help_request_times, scenario_spec.help_stop_seconds)))
                     gesture = 1.0 if true_need or upcoming is not None else 0.0
-                    r_h = readiness(dwell, orientation, activity_label, gesture)
+                    r_h = readiness(dwell, orientation, activity_label, gesture, speed)
                     if r_h < 0.6:
                         fuzzy_false_latched = False
                     if r_h >= theta_r and not fuzzy_false_latched:
