@@ -6,6 +6,7 @@ import csv
 import itertools
 import json
 import os
+import hashlib
 import subprocess
 import sys
 from concurrent.futures import ProcessPoolExecutor
@@ -72,7 +73,8 @@ def completed_keys(path):
 
 
 def _run_job(job):
-    output_dir = HERE / "results" / "sweep_runs"
+    signature = hashlib.sha256(json.dumps(job, sort_keys=True, default=str).encode()).hexdigest()[:12]
+    output_dir = HERE / "results" / "sweep_runs" / f"seed{job['seed']}_{signature}"
     cmd = [sys.executable, str(HERE / "main.py"), "--duration", str(job["duration"]),
            "--seed", str(job["seed"]), "--allocator", job["method"],
            "--scenario", job["scenario"], "--budget", job["budget"],

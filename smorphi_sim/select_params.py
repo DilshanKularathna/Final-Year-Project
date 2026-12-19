@@ -22,6 +22,7 @@ def select(config_path, csv_path):
     config = json.loads(Path(config_path).read_text(encoding="utf-8"))
     criterion = config.get("criterion", {})
     tolerance = float(criterion.get("deliveries_within_pct", 0.05))
+    metric = criterion.get("metric", "wait_mean_s")
     with Path(csv_path).open(newline="", encoding="utf-8") as f:
         rows = list(csv.DictReader(f))
     dev = [r for r in rows if 1 <= int(r["seed"]) <= 30]
@@ -51,11 +52,11 @@ def select(config_path, csv_path):
         base_mean, cand_mean = mean(baseline_delivery), mean(candidate_delivery)
         if cand_mean < base_mean * (1.0 - tolerance):
             continue
-        choices.append((mean(_number(r, "wait_mean_s") for r in group), key, group,
+        choices.append((mean(_number(r, metric) for r in group), key, group,
                         base_mean, cand_mean))
     if not choices:
         raise ValueError("No candidate satisfies the delivery constraint on seeds 1-30")
-    best = min(choices, key=lambda x: x[0])
+    best = min(choices, key=lambda x: x[0]) if criterion.get("minimize", True) else max(choices, key=lambda x: x[0])
     _, key, _, base_mean, cand_mean = best
     method, scenario, budget, *values = key
     params = dict(zip(PARAMS, values))
@@ -78,11 +79,13 @@ def select(config_path, csv_path):
     chosen = {
         "method": method, "scenario": scenario, "budget": budget, "params": params,
         "criterion": criterion,
-        "development": {"seeds": "1-30", "mean_wait_s": mean(_number(r, "wait_mean_s") for r in best[2]),
+        "development": {"seeds": "1-30", metric: mean(_number(r, metric) for r in best[2]),
                         "candidate_deliveries": cand_mean, "nearest_deliveries": base_mean},
-        "validation": {"seeds": "31-50", "mean_wait_s": mean(_number(r, "wait_mean_s") for r in val_group),
+        "validation": {"seeds": "31-50", metric: mean(_number(r, metric) for r in val_group),
                        "candidate_deliveries": mean(_number(c, "deliveries") for c, _ in paired_val),
-                       "nearest_deliveries": mean(_number(b, "deliveries") for _, b in paired_val)},
+                       "nearest_deliveries": mean(_number(b, "deliveries") for _, b in paired_val),
+                       "delivery_constraint_pass": mean(_number(c, "deliveries") for c, _ in paired_val)
+                       >= mean(_number(b, "deliveries") for _, b in paired_val) * (1.0-tolerance)},
     }
     out = HERE / "results" / "chosen_params.json"
     out.parent.mkdir(exist_ok=True)
