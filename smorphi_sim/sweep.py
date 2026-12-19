@@ -1,6 +1,7 @@
 """Resumable parameter-grid runner. Configuration and outputs are JSON/CSV."""
 
 import argparse
+import ast
 import csv
 import itertools
 import json
@@ -20,6 +21,7 @@ FIELDS = ["seed", "method", "scenario", "budget", "trigger", "space", "crossing"
           "wait_mean_s", "wait_max_s",
           "trigger_wait_mean_s", "intrusion_robot_s", "max_robots_within_1_2m",
           "deliveries", "near_misses"]
+FIELDS.extend(["false_dispatches", "false_dispatch_intrusion_robot_s"])
 
 
 def parse_seeds(value):
@@ -88,6 +90,8 @@ def _run_job(job):
     out = subprocess.run(cmd, cwd=HERE, capture_output=True, text=True, env=env)
     if out.returncode:
         raise RuntimeError(f"seed={job['seed']} method={job['method']}: {out.stderr[-2000:]}")
+    summary_line = next((line for line in out.stdout.splitlines() if line.startswith("{'allocator':")), "{}")
+    summary = ast.literal_eval(summary_line)
     line = next(line for line in out.stdout.splitlines() if line.startswith("Run log written to "))
     log_path = Path(line.split("to ", 1)[1])
     events = [json.loads(line) for line in log_path.read_text(encoding="utf-8").splitlines()]
@@ -120,7 +124,9 @@ def _run_job(job):
             "wait_max_s": max(true_wait) if true_wait else "",
             "trigger_wait_mean_s": float(np.mean(trigger_wait)) if trigger_wait else "",
             "intrusion_robot_s": intrusion, "max_robots_within_1_2m": max_near,
-            "deliveries": deliveries, "near_misses": near_misses}
+            "deliveries": deliveries, "near_misses": near_misses,
+            "false_dispatches": summary.get("false_dispatches", 0),
+            "false_dispatch_intrusion_robot_s": summary.get("false_dispatch_intrusion_robot_seconds", 0.0)}
 
 
 def run(config_path, seeds_arg=None, final=False):

@@ -26,10 +26,11 @@ def select(config_path, csv_path):
         rows = list(csv.DictReader(f))
     dev = [r for r in rows if 1 <= int(r["seed"]) <= 30]
     validation = [r for r in rows if 31 <= int(r["seed"]) <= 50]
-    baselines = defaultdict(list)
+    baselines = {}
     for r in dev:
         if r["method"] == "nearest":
-            baselines[(int(r["seed"]), r["scenario"], r["budget"])].append(r)
+            key = (int(r["seed"]), r["scenario"], r["budget"], *(r.get(p, "") for p in PARAMS))
+            baselines[key] = r
     groups = defaultdict(list)
     for r in dev:
         if r["method"] == "nearest" or not r.get("wait_mean_s"):
@@ -40,9 +41,10 @@ def select(config_path, csv_path):
     for key, group in groups.items():
         baseline_delivery, candidate_delivery = [], []
         for r in group:
-            base = baselines.get((int(r["seed"]), r["scenario"], r["budget"]), [])
-            if base:
-                baseline_delivery.append(_number(base[0], "deliveries"))
+            bkey = (int(r["seed"]), r["scenario"], r["budget"], *(r.get(p, "") for p in PARAMS))
+            base = baselines.get(bkey)
+            if base is not None:
+                baseline_delivery.append(_number(base, "deliveries"))
                 candidate_delivery.append(_number(r, "deliveries"))
         if not baseline_delivery:
             continue
@@ -64,9 +66,14 @@ def select(config_path, csv_path):
     val_group = [r for r in validation if r["method"] == method and r["scenario"] == scenario
                  and r["budget"] == budget and all(str(r.get(p, "")) == str(v if v is not None else "")
                  for p, v in zip(PARAMS, values)) and r.get("wait_mean_s")]
-    val_base = [r for r in validation if r["method"] == "nearest" and r["scenario"] == scenario
-                and r["budget"] == budget]
-    if not val_group or not val_base:
+    val_baselines = {(int(r["seed"]), r["scenario"], r["budget"], *(r.get(p, "") for p in PARAMS)): r
+                     for r in validation if r["method"] == "nearest"}
+    paired_val = []
+    for r in val_group:
+        key = (int(r["seed"]), r["scenario"], r["budget"], *(r.get(p, "") for p in PARAMS))
+        if key in val_baselines:
+            paired_val.append((r, val_baselines[key]))
+    if not val_group or not paired_val:
         raise ValueError("Chosen parameters lack candidate or nearest validation rows for seeds 31-50")
     chosen = {
         "method": method, "scenario": scenario, "budget": budget, "params": params,
@@ -74,8 +81,8 @@ def select(config_path, csv_path):
         "development": {"seeds": "1-30", "mean_wait_s": mean(_number(r, "wait_mean_s") for r in best[2]),
                         "candidate_deliveries": cand_mean, "nearest_deliveries": base_mean},
         "validation": {"seeds": "31-50", "mean_wait_s": mean(_number(r, "wait_mean_s") for r in val_group),
-                       "candidate_deliveries": mean(_number(r, "deliveries") for r in val_group),
-                       "nearest_deliveries": mean(_number(r, "deliveries") for r in val_base)},
+                       "candidate_deliveries": mean(_number(c, "deliveries") for c, _ in paired_val),
+                       "nearest_deliveries": mean(_number(b, "deliveries") for _, b in paired_val)},
     }
     out = HERE / "results" / "chosen_params.json"
     out.parent.mkdir(exist_ok=True)
