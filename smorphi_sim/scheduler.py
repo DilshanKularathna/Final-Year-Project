@@ -326,7 +326,7 @@ class TaskScheduler:
         self.assignments.pop(robot_name, None)
         self.completed.append(task)
         self._record_event("task_completed", task, now, robot_id=robot_name)
-        if task.kind == "HUMAN_HELP":
+        if task.kind == "HUMAN_HELP" and not task.false_dispatch:
             self.request_wait_times.append(now - task.created_at)
             if task.triggered_at is not None:
                 self.trigger_wait_times.append(max(0.0, now - task.triggered_at))
