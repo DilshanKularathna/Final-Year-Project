@@ -1,186 +1,200 @@
 {
-    "duration":  180,
-    "seeds":  "101-200",
-    "workers":  4,
-    "scenarios":  [
-                      "busy"
-                  ],
-    "settings":  [
-                     {
-                         "method":  "nearest",
-                         "trigger":  "rule",
-                         "space":  "fixed",
-                         "budget":  "none"
-                     },
-                     {
-                         "method":  "nearest",
-                         "trigger":  "rule",
-                         "space":  "fixed",
-                         "budget":  "soft"
-                     },
-                     {
-                         "method":  "nearest",
-                         "trigger":  "rule",
-                         "space":  "activity",
-                         "budget":  "none"
-                     },
-                     {
-                         "method":  "nearest",
-                         "trigger":  "rule",
-                         "space":  "activity",
-                         "budget":  "soft"
-                     },
-                     {
-                         "method":  "nearest",
-                         "trigger":  "fuzzy",
-                         "space":  "fixed",
-                         "budget":  "none"
-                     },
-                     {
-                         "method":  "nearest",
-                         "trigger":  "fuzzy",
-                         "space":  "fixed",
-                         "budget":  "soft"
-                     },
-                     {
-                         "method":  "nearest",
-                         "trigger":  "fuzzy",
-                         "space":  "activity",
-                         "budget":  "none"
-                     },
-                     {
-                         "method":  "nearest",
-                         "trigger":  "fuzzy",
-                         "space":  "activity",
-                         "budget":  "soft"
-                     },
-                     {
-                         "method":  "motion",
-                         "trigger":  "rule",
-                         "space":  "fixed",
-                         "budget":  "none"
-                     },
-                     {
-                         "method":  "motion",
-                         "trigger":  "rule",
-                         "space":  "fixed",
-                         "budget":  "soft"
-                     },
-                     {
-                         "method":  "motion",
-                         "trigger":  "rule",
-                         "space":  "activity",
-                         "budget":  "none"
-                     },
-                     {
-                         "method":  "motion",
-                         "trigger":  "rule",
-                         "space":  "activity",
-                         "budget":  "soft"
-                     },
-                     {
-                         "method":  "motion",
-                         "trigger":  "fuzzy",
-                         "space":  "fixed",
-                         "budget":  "none"
-                     },
-                     {
-                         "method":  "motion",
-                         "trigger":  "fuzzy",
-                         "space":  "fixed",
-                         "budget":  "soft"
-                     },
-                     {
-                         "method":  "motion",
-                         "trigger":  "fuzzy",
-                         "space":  "activity",
-                         "budget":  "none"
-                     },
-                     {
-                         "method":  "motion",
-                         "trigger":  "fuzzy",
-                         "space":  "activity",
-                         "budget":  "soft"
-                     },
-                     {
-                         "method":  "proposed",
-                         "trigger":  "rule",
-                         "space":  "fixed",
-                         "budget":  "none",
-                         "crossing":  "avoidable"
-                     },
-                     {
-                         "method":  "proposed",
-                         "trigger":  "rule",
-                         "space":  "fixed",
-                         "budget":  "soft",
-                         "crossing":  "avoidable"
-                     },
-                     {
-                         "method":  "proposed",
-                         "trigger":  "rule",
-                         "space":  "activity",
-                         "budget":  "none",
-                         "crossing":  "avoidable"
-                     },
-                     {
-                         "method":  "proposed",
-                         "trigger":  "rule",
-                         "space":  "activity",
-                         "budget":  "soft",
-                         "crossing":  "avoidable"
-                     },
-                     {
-                         "method":  "proposed",
-                         "trigger":  "fuzzy",
-                         "space":  "fixed",
-                         "budget":  "none",
-                         "crossing":  "avoidable"
-                     },
-                     {
-                         "method":  "proposed",
-                         "trigger":  "fuzzy",
-                         "space":  "fixed",
-                         "budget":  "soft",
-                         "crossing":  "avoidable"
-                     },
-                     {
-                         "method":  "proposed",
-                         "trigger":  "fuzzy",
-                         "space":  "activity",
-                         "budget":  "none",
-                         "crossing":  "binary"
-                     },
-                     {
-                         "method":  "proposed",
-                         "trigger":  "fuzzy",
-                         "space":  "activity",
-                         "budget":  "soft",
-                         "crossing":  "binary"
-                     }
-                 ],
-    "grid":  {
-                 "w1":  [
-                            1
-                        ],
-                 "w2":  [
-                            0.5
-                        ],
-                 "w3":  [
-                            5
-                        ],
-                 "k":  [
-                           1
-                       ],
-                 "lambda":  [
-                                5
-                            ],
-                 "theta_r":  [
-                                 0.6
-                             ],
-                 "crossing":  [
-                                  "binary"
-                              ]
-             },
-    "output_csv":  "results/final_results.csv"
+    "duration": 180,
+    "seeds": "101-200",
+    "workers": 4,
+    "scenarios": [
+        "busy"
+    ],
+    "settings": [
+        {
+            "method": "nearest",
+            "trigger": "rule",
+            "space": "fixed",
+            "budget": "none"
+        },
+        {
+            "method": "nearest",
+            "trigger": "rule",
+            "space": "fixed",
+            "budget": "soft"
+        },
+        {
+            "method": "nearest",
+            "trigger": "rule",
+            "space": "activity",
+            "budget": "none"
+        },
+        {
+            "method": "nearest",
+            "trigger": "rule",
+            "space": "activity",
+            "budget": "soft"
+        },
+        {
+            "method": "nearest",
+            "trigger": "fuzzy",
+            "space": "fixed",
+            "budget": "none"
+        },
+        {
+            "method": "nearest",
+            "trigger": "fuzzy",
+            "space": "fixed",
+            "budget": "soft"
+        },
+        {
+            "method": "nearest",
+            "trigger": "fuzzy",
+            "space": "activity",
+            "budget": "none"
+        },
+        {
+            "method": "nearest",
+            "trigger": "fuzzy",
+            "space": "activity",
+            "budget": "soft"
+        },
+        {
+            "method": "motion",
+            "trigger": "rule",
+            "space": "fixed",
+            "budget": "none"
+        },
+        {
+            "method": "motion",
+            "trigger": "rule",
+            "space": "fixed",
+            "budget": "soft"
+        },
+        {
+            "method": "motion",
+            "trigger": "rule",
+            "space": "activity",
+            "budget": "none"
+        },
+        {
+            "method": "motion",
+            "trigger": "rule",
+            "space": "activity",
+            "budget": "soft"
+        },
+        {
+            "method": "motion",
+            "trigger": "fuzzy",
+            "space": "fixed",
+            "budget": "none"
+        },
+        {
+            "method": "motion",
+            "trigger": "fuzzy",
+            "space": "fixed",
+            "budget": "soft"
+        },
+        {
+            "method": "motion",
+            "trigger": "fuzzy",
+            "space": "activity",
+            "budget": "none"
+        },
+        {
+            "method": "motion",
+            "trigger": "fuzzy",
+            "space": "activity",
+            "budget": "soft"
+        },
+        {
+            "method": "proposed",
+            "trigger": "rule",
+            "space": "fixed",
+            "budget": "none",
+            "crossing": "avoidable"
+        },
+        {
+            "method": "proposed",
+            "trigger": "rule",
+            "space": "fixed",
+            "budget": "soft",
+            "crossing": "avoidable"
+        },
+        {
+            "method": "proposed",
+            "trigger": "rule",
+            "space": "activity",
+            "budget": "none",
+            "crossing": "avoidable"
+        },
+        {
+            "method": "proposed",
+            "trigger": "rule",
+            "space": "activity",
+            "budget": "soft",
+            "crossing": "avoidable"
+        },
+        {
+            "method": "proposed",
+            "trigger": "fuzzy",
+            "space": "fixed",
+            "budget": "none",
+            "crossing": "avoidable"
+        },
+        {
+            "method": "proposed",
+            "trigger": "fuzzy",
+            "space": "fixed",
+            "budget": "soft",
+            "crossing": "avoidable"
+        },
+        {
+            "method": "proposed",
+            "trigger": "fuzzy",
+            "space": "activity",
+            "budget": "none",
+            "crossing": "avoidable"
+        },
+        {
+            "method": "proposed",
+            "trigger": "fuzzy",
+            "space": "activity",
+            "budget": "soft",
+            "crossing": "avoidable"
+        },
+        {
+            "method": "proposed",
+            "trigger": "fuzzy",
+            "space": "activity",
+            "budget": "none",
+            "crossing": "binary"
+        },
+        {
+            "method": "proposed",
+            "trigger": "fuzzy",
+            "space": "activity",
+            "budget": "soft",
+            "crossing": "binary"
+        }
+    ],
+    "grid": {
+        "w1": [
+            1
+        ],
+        "w2": [
+            0.5
+        ],
+        "w3": [
+            5
+        ],
+        "k": [
+            1
+        ],
+        "lambda": [
+            5
+        ],
+        "theta_r": [
+            0.6
+        ],
+        "crossing": [
+            "binary"
+        ]
+    },
+    "output_csv": "results/final_results.csv"
 }
