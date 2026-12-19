@@ -1,0 +1,70 @@
+{
+  "$schema": "https://app.kilo.ai/config.json",
+  "model": "kilo/nvidia/nemotron-3.5-super-vl:free",
+  "small_model": "kilo/nvidia/nemotron-3.5-super-vl:free",
+  "reasoning_display": "headline",
+  "instructions": ["docs/MEMORY.md"],
+  "experimental": { "chatMaxRetries": 2 },
+  "compaction": { "auto": true, "background": true },
+  "provider": {
+    "google": {
+      "options": {
+        "timeout": 300000,
+        "headerTimeout": 60000,
+        "chunkTimeout": 90000
+      }
+    }
+  },
+  "permission": {
+    "task": "allow",
+    "bash": {
+      "*": "ask",
+      "py -3.13 main.py*": "allow",
+      "py -3.13 compare.py*": "allow",
+      "py -3.13 test_social.py*": "allow",
+      "py -3.13 check_stage0.py*": "allow",
+      "pytest*": "allow",
+      "pio run*": "allow",
+      "pio test*": "allow",
+      "rm -rf*": "ask",
+      "git push --force*": "ask"
+    },
+    "edit": {
+      "*": "ask",
+      "docs/*": "allow",
+      "smorphi_sim/**": "allow"
+    },
+    "skill": {
+      "software-systems-architect": "allow",
+      "electrical-hardware-engineer": "allow",
+      "embedded-firmware-rtos": "allow",
+      "mujoco-sim-physics": "allow",
+      "academic-research-rigor": "allow",
+      "adversarial-verification-gate": "allow"
+    },
+    "*": "ask"
+  },
+  "agent": {
+    "explore": { "model": "kilo/nvidia/nemotron-3.5-super-vl:free", "steps": 10 },
+    "compaction": { "model": "kilo/nvidia/nemotron-3.5-super-vl:free" },
+    "summary": { "model": "kilo/nvidia/nemotron-3.5-super-vl:free" },
+    "plan": { "model": "google/gemini-4-hydrogen", "steps": 12 },
+    "code": { "model": "kilo/nvidia/nemotron-3.5-super-vl:free", "steps": 30 },
+    "sim-specialist": { "mode": "subagent", "model": "google/gemini-4-hydrogen", "steps": 20, "description": "Heavy reasoning specialist for HAMAP multi-robot algorithms, MuJoCo physics, and thesis math." },
+    "sim-fallback": { "mode": "subagent", "model": "kilo/nvidia/nemotron-3.5-super-vl:free", "steps": 20, "description": "Write-capable fallback for sim-specialist when Gemini stalls. Same duties: MuJoCo sim, allocation and budget code, experiment runs." },
+    "firmware-specialist": { "mode": "subagent", "model": "kilo/nvidia/nemotron-3.5-super-vl:free", "steps": 12, "description": "ESP32 PlatformIO FreeRTOS firmware, hardware watchdogs, and electrical interface specialist." },
+    "robotics-review": { "mode": "subagent", "model": "kilo/nvidia/nemotron-3-ultra-550b-a55b:free", "steps": 10, "description": "Hostile cross-lab auditor (550B) for safety failsafes, packet alignment, EE traps, and thesis rigor." }
+  },
+  "mcp": {
+    "context7": {
+      "type": "local",
+      "command": ["npx", "-y", "@upstash/context7-mcp"],
+      "enabled": true
+    },
+    "sequential-thinking": {
+      "type": "local",
+      "command": ["npx", "-y", "@modelcontextprotocol/server-sequential-thinking"],
+      "enabled": true
+    }
+  }
+}

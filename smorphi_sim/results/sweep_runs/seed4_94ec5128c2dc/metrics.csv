@@ -1,0 +1,2 @@
+simulated_seconds,warehouse_deliveries_completed,throughput_tasks_per_min,human_requests_handled,mean_request_wait_seconds,mean_true_onset_wait_seconds,max_request_wait_seconds,max_true_onset_wait_seconds,minimum_human_robot_distance_m
+180.0,13,4.333,3,3.456,3.456,6.78,6.78,0.079

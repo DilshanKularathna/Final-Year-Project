@@ -1,0 +1,2522 @@
+[
+ {
+  "seed": 1,
+  "method": "nearest",
+  "wait_s": 4.809907507919225,
+  "intrusion_s": 97.09999999999974,
+  "deliveries": 25,
+  "closest_m": 0.8764843168433938,
+  "longest_stall_s": 11.700000000055866,
+  "responders": [
+   "r1_single",
+   "r2_single",
+   "r2_single"
+  ]
+ },
+ {
+  "seed": 1,
+  "method": "proposed",
+  "wait_s": 16.075240841232937,
+  "intrusion_s": 81.39999999999955,
+  "deliveries": 26,
+  "closest_m": 0.918967622377184,
+  "longest_stall_s": 0.0,
+  "responders": [
+   "r2_single",
+   "r3_single",
+   "r2_single"
+  ]
+ },
+ {
+  "seed": 1,
+  "method": "proposed+budget",
+  "wait_s": 5.451907507917729,
+  "intrusion_s": 76.80000000000022,
+  "deliveries": 23,
+  "closest_m": 0.9126639214714869,
+  "longest_stall_s": 0.0,
+  "responders": [
+   "r2_single",
+   "r1_single",
+   "r1_single"
+  ]
+ },
+ {
+  "seed": 1,
+  "method": "nearest+budget",
+  "wait_s": 4.565907507921925,
+  "intrusion_s": 73.60000000000025,
+  "deliveries": 26,
+  "closest_m": 1.0049946734309423,
+  "longest_stall_s": 0.0,
+  "responders": [
+   "r1_single",
+   "r2_single",
+   "r3_single"
+  ]
+ },
+ {
+  "seed": 1,
+  "method": "proposed-avoidable",
+  "wait_s": 5.243240841254628,
+  "intrusion_s": 97.09999999999933,
+  "deliveries": 24,
+  "closest_m": 0.8764843168433938,
+  "longest_stall_s": 0.0,
+  "responders": [
+   "r1_single",
+   "r2_single",
+   "r1_single"
+  ]
+ },
+ {
+  "seed": 1,
+  "method": "proposed-avoidable+budget",
+  "wait_s": 4.63257417458891,
+  "intrusion_s": 74.99999999999983,
+  "deliveries": 28,
+  "closest_m": 0.9732085038961794,
+  "longest_stall_s": 0.0,
+  "responders": [
+   "r1_single",
+   "r2_single",
+   "r2_single"
+  ]
+ },
+ {
+  "seed": 2,
+  "method": "nearest",
+  "wait_s": 4.434586658302391,
+  "intrusion_s": 76.4000000000006,
+  "deliveries": 30,
+  "closest_m": 0.9602898833900332,
+  "longest_stall_s": 0.0,
+  "responders": [
+   "r2_single",
+   "r2_single",
+   "r2_single"
+  ]
+ },
+ {
+  "seed": 2,
+  "method": "proposed",
+  "wait_s": 4.529919991637516,
+  "intrusion_s": 87.20000000000005,
+  "deliveries": 32,
+  "closest_m": 0.9567867927300363,
+  "longest_stall_s": 0.0,
+  "responders": [
+   "r1_single",
+   "r1_single",
+   "r1_single"
+  ]
+ },
+ {
+  "seed": 2,
+  "method": "proposed+budget",
+  "wait_s": 5.184586658299696,
+  "intrusion_s": 73.1,
+  "deliveries": 31,
+  "closest_m": 0.9571355609526169,
+  "longest_stall_s": 0.0,
+  "responders": [
+   "r1_single",
+   "r2_single",
+   "r1_single"
+  ]
+ },
+ {
+  "seed": 2,
+  "method": "nearest+budget",
+  "wait_s": 4.907253324969496,
+  "intrusion_s": 68.50000000000048,
+  "deliveries": 31,
+  "closest_m": 0.9698658453996448,
+  "longest_stall_s": 0.0,
+  "responders": [
+   "r2_single",
+   "r3_single",
+   "r3_single"
+  ]
+ },
+ {
+  "seed": 2,
+  "method": "proposed-avoidable",
+  "wait_s": 4.875253324968504,
+  "intrusion_s": 88.0999999999997,
+  "deliveries": 32,
+  "closest_m": 0.9144126094919948,
+  "longest_stall_s": 18.600000000088812,
+  "responders": [
+   "r2_single",
+   "r3_single",
+   "r1_single"
+  ]
+ },
+ {
+  "seed": 2,
+  "method": "proposed-avoidable+budget",
+  "wait_s": 5.673919991639823,
+  "intrusion_s": 71.30000000000035,
+  "deliveries": 33,
+  "closest_m": 0.9257416634080615,
+  "longest_stall_s": 0.0,
+  "responders": [
+   "r2_single",
+   "r3_single",
+   "r2_single"
+  ]
+ },
+ {
+  "seed": 3,
+  "method": "nearest",
+  "wait_s": 19.329416584778773,
+  "intrusion_s": 77.39999999999975,
+  "deliveries": 26,
+  "closest_m": 0.9462462326884272,
+  "longest_stall_s": 13.300000000016254,
+  "responders": [
+   "r3_single",
+   "r1_single",
+   "r1_single"
+  ]
+ },
+ {
+  "seed": 3,
+  "method": "proposed",
+  "wait_s": 36.104749918140705,
+  "intrusion_s": 83.89999999999996,
+  "deliveries": 23,
+  "closest_m": 0.917294314981704,
+  "longest_stall_s": 16.800000000080217,
+  "responders": [
+   "r1_single",
+   "r1_single",
+   "r3_single"
+  ]
+ },
+ {
+  "seed": 3,
+  "method": "proposed+budget",
+  "wait_s": 22.246749918107678,
+  "intrusion_s": 86.29999999999953,
+  "deliveries": 22,
+  "closest_m": 0.9881838815742915,
+  "longest_stall_s": 13.300000000016254,
+  "responders": [
+   "r1_single",
+   "r3_single",
+   "r1_single"
+  ]
+ },
+ {
+  "seed": 3,
+  "method": "nearest+budget",
+  "wait_s": 19.329416584778773,
+  "intrusion_s": 64.9000000000005,
+  "deliveries": 24,
+  "closest_m": 0.9462462326884272,
+  "longest_stall_s": 13.300000000016254,
+  "responders": [
+   "r3_single",
+   "r1_single",
+   "r1_single"
+  ]
+ },
+ {
+  "seed": 3,
+  "method": "proposed-avoidable",
+  "wait_s": 22.346749918108156,
+  "intrusion_s": 100.70000000000016,
+  "deliveries": 27,
+  "closest_m": 0.9696672311620803,
+  "longest_stall_s": 13.300000000016254,
+  "responders": [
+   "r1_single",
+   "r3_single",
+   "r1_single"
+  ]
+ },
+ {
+  "seed": 3,
+  "method": "proposed-avoidable+budget",
+  "wait_s": 22.246749918107678,
+  "intrusion_s": 86.29999999999953,
+  "deliveries": 22,
+  "closest_m": 0.9881838815742915,
+  "longest_stall_s": 13.300000000016254,
+  "responders": [
+   "r1_single",
+   "r3_single",
+   "r1_single"
+  ]
+ },
+ {
+  "seed": 4,
+  "method": "nearest",
+  "wait_s": 5.52951138669723,
+  "intrusion_s": 59.900000000000375,
+  "deliveries": 34,
+  "closest_m": 0.9494590985084089,
+  "longest_stall_s": 0.0,
+  "responders": [
+   "r1_single",
+   "r1_single",
+   "r3_single"
+  ]
+ },
+ {
+  "seed": 4,
+  "method": "proposed",
+  "wait_s": 11.962844720061282,
+  "intrusion_s": 73.2000000000004,
+  "deliveries": 34,
+  "closest_m": 0.98390503898176,
+  "longest_stall_s": 0.0,
+  "responders": [
+   "r1_single",
+   "r1_single",
+   "r1_single"
+  ]
+ },
+ {
+  "seed": 4,
+  "method": "proposed+budget",
+  "wait_s": 5.4715113866938125,
+  "intrusion_s": 70.40000000000022,
+  "deliveries": 29,
+  "closest_m": 0.98390503898176,
+  "longest_stall_s": 0.0,
+  "responders": [
+   "r1_single",
+   "r2_single",
+   "r3_single"
+  ]
+ },
+ {
+  "seed": 4,
+  "method": "nearest+budget",
+  "wait_s": 5.4715113866938125,
+  "intrusion_s": 70.40000000000022,
+  "deliveries": 29,
+  "closest_m": 0.98390503898176,
+  "longest_stall_s": 0.0,
+  "responders": [
+   "r1_single",
+   "r2_single",
+   "r3_single"
+  ]
+ },
+ {
+  "seed": 4,
+  "method": "proposed-avoidable",
+  "wait_s": 5.52951138669723,
+  "intrusion_s": 59.900000000000375,
+  "deliveries": 34,
+  "closest_m": 0.9494590985084089,
+  "longest_stall_s": 0.0,
+  "responders": [
+   "r1_single",
+   "r1_single",
+   "r3_single"
+  ]
+ },
+ {
+  "seed": 4,
+  "method": "proposed-avoidable+budget",
+  "wait_s": 5.4715113866938125,
+  "intrusion_s": 70.40000000000022,
+  "deliveries": 29,
+  "closest_m": 0.98390503898176,
+  "longest_stall_s": 0.0,
+  "responders": [
+   "r1_single",
+   "r2_single",
+   "r3_single"
+  ]
+ },
+ {
+  "seed": 5,
+  "method": "nearest",
+  "wait_s": 16.71394476788291,
+  "intrusion_s": 92.39999999999904,
+  "deliveries": 32,
+  "closest_m": 0.9610411021387171,
+  "longest_stall_s": 15.700000000074965,
+  "responders": [
+   "r1_single",
+   "r2_single",
+   "r3_single"
+  ]
+ },
+ {
+  "seed": 5,
+  "method": "proposed",
+  "wait_s": 16.71394476788291,
+  "intrusion_s": 97.79999999999912,
+  "deliveries": 32,
+  "closest_m": 0.9610411021387171,
+  "longest_stall_s": 18.70000000008929,
+  "responders": [
+   "r1_single",
+   "r2_single",
+   "r1_single"
+  ]
+ },
+ {
+  "seed": 5,
+  "method": "proposed+budget",
+  "wait_s": 16.84794476788331,
+  "intrusion_s": 86.09999999999985,
+  "deliveries": 31,
+  "closest_m": 0.9610411021387171,
+  "longest_stall_s": 14.900000000071145,
+  "responders": [
+   "r1_single",
+   "r1_single",
+   "r3_single"
+  ]
+ },
+ {
+  "seed": 5,
+  "method": "nearest+budget",
+  "wait_s": 15.901944767883384,
+  "intrusion_s": 71.50000000000009,
+  "deliveries": 29,
+  "closest_m": 0.9610411021387171,
+  "longest_stall_s": 11.90000000005682,
+  "responders": [
+   "r1_single",
+   "r2_single",
+   "r1_single"
+  ]
+ },
+ {
+  "seed": 5,
+  "method": "proposed-avoidable",
+  "wait_s": 16.71394476788291,
+  "intrusion_s": 97.79999999999912,
+  "deliveries": 32,
+  "closest_m": 0.9610411021387171,
+  "longest_stall_s": 18.70000000008929,
+  "responders": [
+   "r1_single",
+   "r2_single",
+   "r1_single"
+  ]
+ },
+ {
+  "seed": 5,
+  "method": "proposed-avoidable+budget",
+  "wait_s": 15.901944767883384,
+  "intrusion_s": 71.50000000000009,
+  "deliveries": 29,
+  "closest_m": 0.9610411021387171,
+  "longest_stall_s": 11.90000000005682,
+  "responders": [
+   "r1_single",
+   "r2_single",
+   "r1_single"
+  ]
+ },
+ {
+  "seed": 6,
+  "method": "nearest",
+  "wait_s": 4.535420650464613,
+  "intrusion_s": 59.20000000000039,
+  "deliveries": 30,
+  "closest_m": 0.9587054556292078,
+  "longest_stall_s": 0.0,
+  "responders": [
+   "r1_single",
+   "r2_single",
+   "r3_single"
+  ]
+ },
+ {
+  "seed": 6,
+  "method": "proposed",
+  "wait_s": 9.195420650464966,
+  "intrusion_s": 74.0000000000001,
+  "deliveries": 33,
+  "closest_m": 0.9189812732377057,
+  "longest_stall_s": 0.0,
+  "responders": [
+   "r3_single",
+   "r1_single",
+   "r2_single"
+  ]
+ },
+ {
+  "seed": 6,
+  "method": "proposed+budget",
+  "wait_s": 9.995420650468786,
+  "intrusion_s": 68.30000000000038,
+  "deliveries": 31,
+  "closest_m": 0.9121788814111766,
+  "longest_stall_s": 0.0,
+  "responders": [
+   "r3_single",
+   "r1_single",
+   "r1_single"
+  ]
+ },
+ {
+  "seed": 6,
+  "method": "nearest+budget",
+  "wait_s": 4.9060873171316,
+  "intrusion_s": 55.800000000000374,
+  "deliveries": 30,
+  "closest_m": 0.938587763195871,
+  "longest_stall_s": 0.0,
+  "responders": [
+   "r1_single",
+   "r2_single",
+   "r1_single"
+  ]
+ },
+ {
+  "seed": 6,
+  "method": "proposed-avoidable",
+  "wait_s": 5.409420650466129,
+  "intrusion_s": 71.69999999999968,
+  "deliveries": 31,
+  "closest_m": 0.9160683923427404,
+  "longest_stall_s": 0.0,
+  "responders": [
+   "r1_single",
+   "r3_single",
+   "r1_single"
+  ]
+ },
+ {
+  "seed": 6,
+  "method": "proposed-avoidable+budget",
+  "wait_s": 4.9060873171316,
+  "intrusion_s": 55.800000000000374,
+  "deliveries": 30,
+  "closest_m": 0.938587763195871,
+  "longest_stall_s": 0.0,
+  "responders": [
+   "r1_single",
+   "r2_single",
+   "r1_single"
+  ]
+ },
+ {
+  "seed": 7,
+  "method": "nearest",
+  "wait_s": 5.204558605260853,
+  "intrusion_s": 58.70000000000042,
+  "deliveries": 22,
+  "closest_m": 0.7519008748806253,
+  "longest_stall_s": 0.0,
+  "responders": [
+   "r3_single",
+   "r3_single",
+   "r3_single"
+  ]
+ },
+ {
+  "seed": 7,
+  "method": "proposed",
+  "wait_s": 5.715225271926092,
+  "intrusion_s": 57.60000000000047,
+  "deliveries": 24,
+  "closest_m": 0.7519008748806253,
+  "longest_stall_s": 0.0,
+  "responders": [
+   "r3_single",
+   "r2_single",
+   "r2_single"
+  ]
+ },
+ {
+  "seed": 7,
+  "method": "proposed+budget",
+  "wait_s": 6.215225271928479,
+  "intrusion_s": 66.50000000000004,
+  "deliveries": 20,
+  "closest_m": 0.7519008748806253,
+  "longest_stall_s": 13.600000000064938,
+  "responders": [
+   "r3_single",
+   "r2_single",
+   "r1_single"
+  ]
+ },
+ {
+  "seed": 7,
+  "method": "nearest+budget",
+  "wait_s": 5.203891938594424,
+  "intrusion_s": 54.30000000000046,
+  "deliveries": 24,
+  "closest_m": 0.7519008748806253,
+  "longest_stall_s": 0.0,
+  "responders": [
+   "r3_single",
+   "r3_single",
+   "r3_single"
+  ]
+ },
+ {
+  "seed": 7,
+  "method": "proposed-avoidable",
+  "wait_s": 6.171225271932134,
+  "intrusion_s": 73.00000000000026,
+  "deliveries": 20,
+  "closest_m": 0.7519008748806253,
+  "longest_stall_s": 0.0,
+  "responders": [
+   "r3_single",
+   "r3_single",
+   "r1_single"
+  ]
+ },
+ {
+  "seed": 7,
+  "method": "proposed-avoidable+budget",
+  "wait_s": 6.137225271932214,
+  "intrusion_s": 69.70000000000057,
+  "deliveries": 20,
+  "closest_m": 0.7519008748806253,
+  "longest_stall_s": 0.0,
+  "responders": [
+   "r3_single",
+   "r3_single",
+   "r1_single"
+  ]
+ },
+ {
+  "seed": 8,
+  "method": "nearest",
+  "wait_s": 13.962231482445153,
+  "intrusion_s": 77.50000000000026,
+  "deliveries": 30,
+  "closest_m": 0.9441879098788779,
+  "longest_stall_s": 0.0,
+  "responders": [
+   "r2_single",
+   "r3_single",
+   "r3_single"
+  ]
+ },
+ {
+  "seed": 8,
+  "method": "proposed",
+  "wait_s": 13.962231482445153,
+  "intrusion_s": 77.50000000000026,
+  "deliveries": 30,
+  "closest_m": 0.9441879098788779,
+  "longest_stall_s": 0.0,
+  "responders": [
+   "r2_single",
+   "r3_single",
+   "r3_single"
+  ]
+ },
+ {
+  "seed": 8,
+  "method": "proposed+budget",
+  "wait_s": 14.408231482443403,
+  "intrusion_s": 71.20000000000003,
+  "deliveries": 27,
+  "closest_m": 0.9594073570825432,
+  "longest_stall_s": 0.0,
+  "responders": [
+   "r1_single",
+   "r1_single",
+   "r2_single"
+  ]
+ },
+ {
+  "seed": 8,
+  "method": "nearest+budget",
+  "wait_s": 13.898231482444592,
+  "intrusion_s": 90.59999999999985,
+  "deliveries": 27,
+  "closest_m": 0.9495422957748989,
+  "longest_stall_s": 0.0,
+  "responders": [
+   "r1_single",
+   "r3_single",
+   "r3_single"
+  ]
+ },
+ {
+  "seed": 8,
+  "method": "proposed-avoidable",
+  "wait_s": 13.962231482445153,
+  "intrusion_s": 77.50000000000026,
+  "deliveries": 30,
+  "closest_m": 0.9441879098788779,
+  "longest_stall_s": 0.0,
+  "responders": [
+   "r2_single",
+   "r3_single",
+   "r3_single"
+  ]
+ },
+ {
+  "seed": 8,
+  "method": "proposed-avoidable+budget",
+  "wait_s": 13.898231482444592,
+  "intrusion_s": 90.59999999999985,
+  "deliveries": 27,
+  "closest_m": 0.9495422957748989,
+  "longest_stall_s": 0.0,
+  "responders": [
+   "r1_single",
+   "r3_single",
+   "r3_single"
+  ]
+ },
+ {
+  "seed": 9,
+  "method": "nearest",
+  "wait_s": 4.11531306323175,
+  "intrusion_s": 71.30000000000035,
+  "deliveries": 30,
+  "closest_m": 0.9639055539025818,
+  "longest_stall_s": 0.0,
+  "responders": [
+   "r2_single",
+   "r1_single",
+   "r1_single"
+  ]
+ },
+ {
+  "seed": 9,
+  "method": "proposed",
+  "wait_s": 8.381979729898502,
+  "intrusion_s": 87.30000000000017,
+  "deliveries": 28,
+  "closest_m": 1.1032203012063235,
+  "longest_stall_s": 0.0,
+  "responders": [
+   "r1_single",
+   "r2_single",
+   "r1_single"
+  ]
+ },
+ {
+  "seed": 9,
+  "method": "proposed+budget",
+  "wait_s": 8.315313063231516,
+  "intrusion_s": 61.000000000000504,
+  "deliveries": 28,
+  "closest_m": 1.0862275240216275,
+  "longest_stall_s": 0.0,
+  "responders": [
+   "r3_single",
+   "r2_single",
+   "r1_single"
+  ]
+ },
+ {
+  "seed": 9,
+  "method": "nearest+budget",
+  "wait_s": 3.6806463965634912,
+  "intrusion_s": 75.30000000000004,
+  "deliveries": 28,
+  "closest_m": 0.9713047739559826,
+  "longest_stall_s": 12.100000000057776,
+  "responders": [
+   "r2_single",
+   "r1_single",
+   "r1_single"
+  ]
+ },
+ {
+  "seed": 9,
+  "method": "proposed-avoidable",
+  "wait_s": 4.11531306323175,
+  "intrusion_s": 71.30000000000035,
+  "deliveries": 30,
+  "closest_m": 0.9639055539025818,
+  "longest_stall_s": 0.0,
+  "responders": [
+   "r2_single",
+   "r1_single",
+   "r1_single"
+  ]
+ },
+ {
+  "seed": 9,
+  "method": "proposed-avoidable+budget",
+  "wait_s": 3.6806463965634912,
+  "intrusion_s": 75.30000000000004,
+  "deliveries": 28,
+  "closest_m": 0.9713047739559826,
+  "longest_stall_s": 12.100000000057776,
+  "responders": [
+   "r2_single",
+   "r1_single",
+   "r1_single"
+  ]
+ },
+ {
+  "seed": 10,
+  "method": "nearest",
+  "wait_s": 3.836043119285165,
+  "intrusion_s": 81.20000000000003,
+  "deliveries": 28,
+  "closest_m": 0.9828765239158475,
+  "longest_stall_s": 0.0,
+  "responders": [
+   "r1_single",
+   "r1_single",
+   "r1_single"
+  ]
+ },
+ {
+  "seed": 10,
+  "method": "proposed",
+  "wait_s": 5.14737645261864,
+  "intrusion_s": 77.39999999999988,
+  "deliveries": 29,
+  "closest_m": 0.9684620984268881,
+  "longest_stall_s": 0.0,
+  "responders": [
+   "r3_single",
+   "r2_single",
+   "r2_single"
+  ]
+ },
+ {
+  "seed": 10,
+  "method": "proposed+budget",
+  "wait_s": 6.100709785961357,
+  "intrusion_s": 68.20000000000023,
+  "deliveries": 29,
+  "closest_m": 1.0028879972870848,
+  "longest_stall_s": 0.0,
+  "responders": [
+   "r3_single",
+   "r2_single",
+   "r1_single"
+  ]
+ },
+ {
+  "seed": 10,
+  "method": "nearest+budget",
+  "wait_s": 3.836043119285165,
+  "intrusion_s": 76.8999999999999,
+  "deliveries": 28,
+  "closest_m": 0.9828765239158475,
+  "longest_stall_s": 0.0,
+  "responders": [
+   "r1_single",
+   "r1_single",
+   "r1_single"
+  ]
+ },
+ {
+  "seed": 10,
+  "method": "proposed-avoidable",
+  "wait_s": 3.836043119285165,
+  "intrusion_s": 81.20000000000003,
+  "deliveries": 28,
+  "closest_m": 0.9828765239158475,
+  "longest_stall_s": 0.0,
+  "responders": [
+   "r1_single",
+   "r1_single",
+   "r1_single"
+  ]
+ },
+ {
+  "seed": 10,
+  "method": "proposed-avoidable+budget",
+  "wait_s": 3.836043119285165,
+  "intrusion_s": 76.8999999999999,
+  "deliveries": 28,
+  "closest_m": 0.9828765239158475,
+  "longest_stall_s": 0.0,
+  "responders": [
+   "r1_single",
+   "r1_single",
+   "r1_single"
+  ]
+ },
+ {
+  "seed": 11,
+  "method": "nearest",
+  "wait_s": 24.406813468855805,
+  "intrusion_s": 95.10000000000005,
+  "deliveries": 27,
+  "closest_m": 1.0678741716297682,
+  "longest_stall_s": 12.440000000007842,
+  "responders": [
+   "r3_single",
+   "r3_single",
+   "r1_single"
+  ]
+ },
+ {
+  "seed": 11,
+  "method": "proposed",
+  "wait_s": 24.809480135523426,
+  "intrusion_s": 75.29999999999973,
+  "deliveries": 28,
+  "closest_m": 1.0978011499711093,
+  "longest_stall_s": 0.0,
+  "responders": [
+   "r2_single",
+   "r2_single",
+   "r3_single"
+  ]
+ },
+ {
+  "seed": 11,
+  "method": "proposed+budget",
+  "wait_s": 24.776813468856364,
+  "intrusion_s": 96.70000000000022,
+  "deliveries": 27,
+  "closest_m": 1.0450539959692544,
+  "longest_stall_s": 0.0,
+  "responders": [
+   "r2_single",
+   "r2_single",
+   "r2_single"
+  ]
+ },
+ {
+  "seed": 11,
+  "method": "nearest+budget",
+  "wait_s": 24.506813468856283,
+  "intrusion_s": 83.90000000000023,
+  "deliveries": 29,
+  "closest_m": 1.0978011499711093,
+  "longest_stall_s": 18.025999999980968,
+  "responders": [
+   "r3_single",
+   "r3_single",
+   "r3_single"
+  ]
+ },
+ {
+  "seed": 11,
+  "method": "proposed-avoidable",
+  "wait_s": 24.406813468855805,
+  "intrusion_s": 95.10000000000005,
+  "deliveries": 27,
+  "closest_m": 1.0678741716297682,
+  "longest_stall_s": 12.440000000007842,
+  "responders": [
+   "r3_single",
+   "r3_single",
+   "r1_single"
+  ]
+ },
+ {
+  "seed": 11,
+  "method": "proposed-avoidable+budget",
+  "wait_s": 24.506813468856283,
+  "intrusion_s": 83.90000000000023,
+  "deliveries": 29,
+  "closest_m": 1.0978011499711093,
+  "longest_stall_s": 18.025999999980968,
+  "responders": [
+   "r3_single",
+   "r3_single",
+   "r3_single"
+  ]
+ },
+ {
+  "seed": 12,
+  "method": "nearest",
+  "wait_s": 4.204220583741346,
+  "intrusion_s": 86.89999999999976,
+  "deliveries": 21,
+  "closest_m": 0.9512727343823065,
+  "longest_stall_s": 11.525999999973138,
+  "responders": [
+   "r1_single",
+   "r1_single",
+   "r3_single"
+  ]
+ },
+ {
+  "seed": 12,
+  "method": "proposed",
+  "wait_s": 4.492887250413261,
+  "intrusion_s": 89.29999999999939,
+  "deliveries": 22,
+  "closest_m": 0.9491832580743877,
+  "longest_stall_s": 10.322000000008515,
+  "responders": [
+   "r3_single",
+   "r1_single",
+   "r2_single"
+  ]
+ },
+ {
+  "seed": 12,
+  "method": "proposed+budget",
+  "wait_s": 4.092887250411351,
+  "intrusion_s": 75.79999999999978,
+  "deliveries": 22,
+  "closest_m": 0.9491832580743877,
+  "longest_stall_s": 10.403999999975753,
+  "responders": [
+   "r3_single",
+   "r2_single",
+   "r3_single"
+  ]
+ },
+ {
+  "seed": 12,
+  "method": "nearest+budget",
+  "wait_s": 4.4708872504092865,
+  "intrusion_s": 68.00000000000033,
+  "deliveries": 21,
+  "closest_m": 0.9433029706091334,
+  "longest_stall_s": 11.219999999973851,
+  "responders": [
+   "r1_single",
+   "r1_single",
+   "r3_single"
+  ]
+ },
+ {
+  "seed": 12,
+  "method": "proposed-avoidable",
+  "wait_s": 3.9595539170773812,
+  "intrusion_s": 86.49999999999919,
+  "deliveries": 23,
+  "closest_m": 0.9491832580743877,
+  "longest_stall_s": 10.322000000008515,
+  "responders": [
+   "r3_single",
+   "r1_single",
+   "r3_single"
+  ]
+ },
+ {
+  "seed": 12,
+  "method": "proposed-avoidable+budget",
+  "wait_s": 4.092887250411351,
+  "intrusion_s": 75.79999999999978,
+  "deliveries": 22,
+  "closest_m": 0.9491832580743877,
+  "longest_stall_s": 10.403999999975753,
+  "responders": [
+   "r3_single",
+   "r2_single",
+   "r3_single"
+  ]
+ },
+ {
+  "seed": 13,
+  "method": "nearest",
+  "wait_s": 3.984916873424126,
+  "intrusion_s": 73.10000000000004,
+  "deliveries": 25,
+  "closest_m": 0.9538475533759733,
+  "longest_stall_s": 0.0,
+  "responders": [
+   "r1_single",
+   "r1_single",
+   "r3_single"
+  ]
+ },
+ {
+  "seed": 13,
+  "method": "proposed",
+  "wait_s": 3.984916873424126,
+  "intrusion_s": 73.10000000000004,
+  "deliveries": 25,
+  "closest_m": 0.9538475533759733,
+  "longest_stall_s": 0.0,
+  "responders": [
+   "r1_single",
+   "r1_single",
+   "r3_single"
+  ]
+ },
+ {
+  "seed": 13,
+  "method": "proposed+budget",
+  "wait_s": 4.956250206760525,
+  "intrusion_s": 63.60000000000055,
+  "deliveries": 25,
+  "closest_m": 0.9468860162798484,
+  "longest_stall_s": 0.0,
+  "responders": [
+   "r1_single",
+   "r1_single",
+   "r2_single"
+  ]
+ },
+ {
+  "seed": 13,
+  "method": "nearest+budget",
+  "wait_s": 4.08958354008972,
+  "intrusion_s": 61.900000000000524,
+  "deliveries": 25,
+  "closest_m": 0.9468860162798484,
+  "longest_stall_s": 0.0,
+  "responders": [
+   "r1_single",
+   "r1_single",
+   "r1_single"
+  ]
+ },
+ {
+  "seed": 13,
+  "method": "proposed-avoidable",
+  "wait_s": 3.984916873424126,
+  "intrusion_s": 73.10000000000004,
+  "deliveries": 25,
+  "closest_m": 0.9538475533759733,
+  "longest_stall_s": 0.0,
+  "responders": [
+   "r1_single",
+   "r1_single",
+   "r3_single"
+  ]
+ },
+ {
+  "seed": 13,
+  "method": "proposed-avoidable+budget",
+  "wait_s": 4.08958354008972,
+  "intrusion_s": 61.900000000000524,
+  "deliveries": 25,
+  "closest_m": 0.9468860162798484,
+  "longest_stall_s": 0.0,
+  "responders": [
+   "r1_single",
+   "r1_single",
+   "r1_single"
+  ]
+ },
+ {
+  "seed": 14,
+  "method": "nearest",
+  "wait_s": 14.567992870180367,
+  "intrusion_s": 90.40000000000038,
+  "deliveries": 28,
+  "closest_m": 0.8685323418991177,
+  "longest_stall_s": 0.0,
+  "responders": [
+   "r3_single",
+   "r2_single",
+   "r1_single"
+  ]
+ },
+ {
+  "seed": 14,
+  "method": "proposed",
+  "wait_s": 14.431326203514255,
+  "intrusion_s": 85.49999999999982,
+  "deliveries": 29,
+  "closest_m": 0.9209208787545704,
+  "longest_stall_s": 0.0,
+  "responders": [
+   "r1_single",
+   "r2_single",
+   "r2_single"
+  ]
+ },
+ {
+  "seed": 14,
+  "method": "proposed+budget",
+  "wait_s": 13.985992870183145,
+  "intrusion_s": 60.10000000000048,
+  "deliveries": 29,
+  "closest_m": 0.9562180360320748,
+  "longest_stall_s": 0.0,
+  "responders": [
+   "r2_single",
+   "r3_single",
+   "r2_single"
+  ]
+ },
+ {
+  "seed": 14,
+  "method": "nearest+budget",
+  "wait_s": 14.295992870181001,
+  "intrusion_s": 85.49999999999949,
+  "deliveries": 30,
+  "closest_m": 0.9373092596739889,
+  "longest_stall_s": 16.598000000007374,
+  "responders": [
+   "r3_single",
+   "r1_single",
+   "r3_single"
+  ]
+ },
+ {
+  "seed": 14,
+  "method": "proposed-avoidable",
+  "wait_s": 14.431326203514255,
+  "intrusion_s": 85.49999999999982,
+  "deliveries": 29,
+  "closest_m": 0.9209208787545704,
+  "longest_stall_s": 0.0,
+  "responders": [
+   "r1_single",
+   "r2_single",
+   "r2_single"
+  ]
+ },
+ {
+  "seed": 14,
+  "method": "proposed-avoidable+budget",
+  "wait_s": 14.766659536848465,
+  "intrusion_s": 92.50000000000007,
+  "deliveries": 29,
+  "closest_m": 0.9389255234950616,
+  "longest_stall_s": 0.0,
+  "responders": [
+   "r3_single",
+   "r2_single",
+   "r1_single"
+  ]
+ },
+ {
+  "seed": 15,
+  "method": "nearest",
+  "wait_s": 3.612326106445051,
+  "intrusion_s": 72.60000000000026,
+  "deliveries": 33,
+  "closest_m": 0.9839998318279551,
+  "longest_stall_s": 16.501999999991813,
+  "responders": [
+   "r1_single",
+   "r3_single",
+   "r3_single"
+  ]
+ },
+ {
+  "seed": 15,
+  "method": "proposed",
+  "wait_s": 10.575659439764523,
+  "intrusion_s": 84.40000000000009,
+  "deliveries": 35,
+  "closest_m": 0.9510716250034341,
+  "longest_stall_s": 16.501999999991813,
+  "responders": [
+   "r1_single",
+   "r2_single",
+   "r1_single"
+  ]
+ },
+ {
+  "seed": 15,
+  "method": "proposed+budget",
+  "wait_s": 4.186992773111562,
+  "intrusion_s": 63.40000000000034,
+  "deliveries": 38,
+  "closest_m": 0.9746651245945938,
+  "longest_stall_s": 16.501999999991813,
+  "responders": [
+   "r1_single",
+   "r2_single",
+   "r1_single"
+  ]
+ },
+ {
+  "seed": 15,
+  "method": "nearest+budget",
+  "wait_s": 3.548326106443779,
+  "intrusion_s": 65.60000000000045,
+  "deliveries": 34,
+  "closest_m": 1.0585042769001543,
+  "longest_stall_s": 16.501999999991813,
+  "responders": [
+   "r1_single",
+   "r3_single",
+   "r3_single"
+  ]
+ },
+ {
+  "seed": 15,
+  "method": "proposed-avoidable",
+  "wait_s": 3.9456594397799756,
+  "intrusion_s": 82.00000000000003,
+  "deliveries": 33,
+  "closest_m": 0.9413946518192762,
+  "longest_stall_s": 16.501999999991813,
+  "responders": [
+   "r1_single",
+   "r3_single",
+   "r2_single"
+  ]
+ },
+ {
+  "seed": 15,
+  "method": "proposed-avoidable+budget",
+  "wait_s": 3.748326106444734,
+  "intrusion_s": 68.20000000000043,
+  "deliveries": 35,
+  "closest_m": 1.0585042769001543,
+  "longest_stall_s": 16.501999999991813,
+  "responders": [
+   "r1_single",
+   "r3_single",
+   "r2_single"
+  ]
+ },
+ {
+  "seed": 16,
+  "method": "nearest",
+  "wait_s": 14.41200599353885,
+  "intrusion_s": 81.59999999999988,
+  "deliveries": 24,
+  "closest_m": 0.96974154657986,
+  "longest_stall_s": 0.0,
+  "responders": [
+   "r1_single",
+   "r3_single",
+   "r1_single"
+  ]
+ },
+ {
+  "seed": 16,
+  "method": "proposed",
+  "wait_s": 14.41200599353885,
+  "intrusion_s": 81.59999999999988,
+  "deliveries": 24,
+  "closest_m": 0.96974154657986,
+  "longest_stall_s": 0.0,
+  "responders": [
+   "r1_single",
+   "r3_single",
+   "r1_single"
+  ]
+ },
+ {
+  "seed": 16,
+  "method": "proposed+budget",
+  "wait_s": 15.091339326870838,
+  "intrusion_s": 79.99999999999967,
+  "deliveries": 21,
+  "closest_m": 0.96974154657986,
+  "longest_stall_s": 0.0,
+  "responders": [
+   "r1_single",
+   "r1_single",
+   "r1_single"
+  ]
+ },
+ {
+  "seed": 16,
+  "method": "nearest+budget",
+  "wait_s": 14.37800599353893,
+  "intrusion_s": 72.20000000000016,
+  "deliveries": 22,
+  "closest_m": 0.96974154657986,
+  "longest_stall_s": 10.744000000035228,
+  "responders": [
+   "r1_single",
+   "r3_single",
+   "r1_single"
+  ]
+ },
+ {
+  "seed": 16,
+  "method": "proposed-avoidable",
+  "wait_s": 14.753339326870915,
+  "intrusion_s": 87.39999999999993,
+  "deliveries": 25,
+  "closest_m": 0.96974154657986,
+  "longest_stall_s": 0.0,
+  "responders": [
+   "r1_single",
+   "r2_single",
+   "r2_single"
+  ]
+ },
+ {
+  "seed": 16,
+  "method": "proposed-avoidable+budget",
+  "wait_s": 15.703339326869411,
+  "intrusion_s": 69.70000000000034,
+  "deliveries": 23,
+  "closest_m": 0.8909890228860091,
+  "longest_stall_s": 0.0,
+  "responders": [
+   "r1_single",
+   "r2_single",
+   "r2_single"
+  ]
+ },
+ {
+  "seed": 17,
+  "method": "nearest",
+  "wait_s": 8.815469029601756,
+  "intrusion_s": 93.69999999999925,
+  "deliveries": 26,
+  "closest_m": 0.9695114560944574,
+  "longest_stall_s": 0.0,
+  "responders": [
+   "r3_single",
+   "r3_single",
+   "r2_single"
+  ]
+ },
+ {
+  "seed": 17,
+  "method": "proposed",
+  "wait_s": 8.854135696266674,
+  "intrusion_s": 92.50000000000003,
+  "deliveries": 26,
+  "closest_m": 1.0261528066066414,
+  "longest_stall_s": 0.0,
+  "responders": [
+   "r3_single",
+   "r1_single",
+   "r1_single"
+  ]
+ },
+ {
+  "seed": 17,
+  "method": "proposed+budget",
+  "wait_s": 9.85880236293609,
+  "intrusion_s": 74.20000000000032,
+  "deliveries": 28,
+  "closest_m": 1.040166298734819,
+  "longest_stall_s": 0.0,
+  "responders": [
+   "r1_single",
+   "r2_single",
+   "r1_single"
+  ]
+ },
+ {
+  "seed": 17,
+  "method": "nearest+budget",
+  "wait_s": 8.306135696269372,
+  "intrusion_s": 75.30000000000035,
+  "deliveries": 29,
+  "closest_m": 0.975900702504489,
+  "longest_stall_s": 0.0,
+  "responders": [
+   "r3_single",
+   "r2_single",
+   "r2_single"
+  ]
+ },
+ {
+  "seed": 17,
+  "method": "proposed-avoidable",
+  "wait_s": 8.815469029601756,
+  "intrusion_s": 93.69999999999925,
+  "deliveries": 26,
+  "closest_m": 0.9695114560944574,
+  "longest_stall_s": 0.0,
+  "responders": [
+   "r3_single",
+   "r3_single",
+   "r2_single"
+  ]
+ },
+ {
+  "seed": 17,
+  "method": "proposed-avoidable+budget",
+  "wait_s": 8.974135696271723,
+  "intrusion_s": 63.80000000000062,
+  "deliveries": 29,
+  "closest_m": 0.958192644544439,
+  "longest_stall_s": 0.0,
+  "responders": [
+   "r1_single",
+   "r3_single",
+   "r1_single"
+  ]
+ },
+ {
+  "seed": 18,
+  "method": "nearest",
+  "wait_s": 25.680443354422906,
+  "intrusion_s": 71.09999999999998,
+  "deliveries": 26,
+  "closest_m": 1.0056094056809382,
+  "longest_stall_s": 11.072000000026648,
+  "responders": [
+   "r3_single",
+   "r3_single",
+   "r3_single"
+  ]
+ },
+ {
+  "seed": 18,
+  "method": "proposed",
+  "wait_s": 43.24311002110236,
+  "intrusion_s": 84.30000000000004,
+  "deliveries": 17,
+  "closest_m": 0.9182431974943202,
+  "longest_stall_s": 0.0,
+  "responders": [
+   "r1_single",
+   "r2_single",
+   "r1_single"
+  ]
+ },
+ {
+  "seed": 18,
+  "method": "proposed+budget",
+  "wait_s": 25.679776687756476,
+  "intrusion_s": 61.50000000000062,
+  "deliveries": 23,
+  "closest_m": 0.9560460139581193,
+  "longest_stall_s": 0.0,
+  "responders": [
+   "r1_single",
+   "r1_single",
+   "r1_single"
+  ]
+ },
+ {
+  "seed": 18,
+  "method": "nearest+budget",
+  "wait_s": 25.713776687756397,
+  "intrusion_s": 59.70000000000053,
+  "deliveries": 26,
+  "closest_m": 1.001733565237042,
+  "longest_stall_s": 0.0,
+  "responders": [
+   "r3_single",
+   "r3_single",
+   "r1_single"
+  ]
+ },
+ {
+  "seed": 18,
+  "method": "proposed-avoidable",
+  "wait_s": 25.680443354422906,
+  "intrusion_s": 71.09999999999998,
+  "deliveries": 26,
+  "closest_m": 1.0056094056809382,
+  "longest_stall_s": 11.072000000026648,
+  "responders": [
+   "r3_single",
+   "r3_single",
+   "r3_single"
+  ]
+ },
+ {
+  "seed": 18,
+  "method": "proposed-avoidable+budget",
+  "wait_s": 25.713776687756397,
+  "intrusion_s": 59.70000000000053,
+  "deliveries": 26,
+  "closest_m": 1.001733565237042,
+  "longest_stall_s": 0.0,
+  "responders": [
+   "r3_single",
+   "r3_single",
+   "r1_single"
+  ]
+ },
+ {
+  "seed": 19,
+  "method": "nearest",
+  "wait_s": 4.799575407144286,
+  "intrusion_s": 95.6999999999993,
+  "deliveries": 35,
+  "closest_m": 0.9584681886844443,
+  "longest_stall_s": 0.0,
+  "responders": [
+   "r1_single",
+   "r1_single",
+   "r1_single"
+  ]
+ },
+ {
+  "seed": 19,
+  "method": "proposed",
+  "wait_s": 6.231575407150896,
+  "intrusion_s": 110.99999999999936,
+  "deliveries": 29,
+  "closest_m": 0.9501530620053814,
+  "longest_stall_s": 0.0,
+  "responders": [
+   "r2_single",
+   "r3_single",
+   "r2_single"
+  ]
+ },
+ {
+  "seed": 19,
+  "method": "proposed+budget",
+  "wait_s": 4.754242073814375,
+  "intrusion_s": 80.80000000000021,
+  "deliveries": 28,
+  "closest_m": 0.940660940038814,
+  "longest_stall_s": 0.0,
+  "responders": [
+   "r2_single",
+   "r3_single",
+   "r3_single"
+  ]
+ },
+ {
+  "seed": 19,
+  "method": "nearest+budget",
+  "wait_s": 4.46690874047579,
+  "intrusion_s": 87.99999999999964,
+  "deliveries": 31,
+  "closest_m": 0.9587495160115662,
+  "longest_stall_s": 0.0,
+  "responders": [
+   "r1_single",
+   "r1_single",
+   "r3_single"
+  ]
+ },
+ {
+  "seed": 19,
+  "method": "proposed-avoidable",
+  "wait_s": 6.231575407150896,
+  "intrusion_s": 110.99999999999936,
+  "deliveries": 29,
+  "closest_m": 0.9501530620053814,
+  "longest_stall_s": 0.0,
+  "responders": [
+   "r2_single",
+   "r3_single",
+   "r2_single"
+  ]
+ },
+ {
+  "seed": 19,
+  "method": "proposed-avoidable+budget",
+  "wait_s": 4.454242073812942,
+  "intrusion_s": 77.90000000000013,
+  "deliveries": 30,
+  "closest_m": 0.940660940038814,
+  "longest_stall_s": 0.0,
+  "responders": [
+   "r2_single",
+   "r3_single",
+   "r2_single"
+  ]
+ },
+ {
+  "seed": 20,
+  "method": "nearest",
+  "wait_s": 4.4585541904943895,
+  "intrusion_s": 62.700000000000514,
+  "deliveries": 26,
+  "closest_m": 0.9846225769798447,
+  "longest_stall_s": 10.400000000049658,
+  "responders": [
+   "r1_single",
+   "r1_single",
+   "r2_single"
+  ]
+ },
+ {
+  "seed": 20,
+  "method": "proposed",
+  "wait_s": 4.591887523828359,
+  "intrusion_s": 65.30000000000045,
+  "deliveries": 27,
+  "closest_m": 0.9846225769798447,
+  "longest_stall_s": 0.0,
+  "responders": [
+   "r1_single",
+   "r1_single",
+   "r1_single"
+  ]
+ },
+ {
+  "seed": 20,
+  "method": "proposed+budget",
+  "wait_s": 17.71322085713202,
+  "intrusion_s": 61.600000000000556,
+  "deliveries": 21,
+  "closest_m": 0.9980035906363773,
+  "longest_stall_s": 0.0,
+  "responders": [
+   "r1_single",
+   "r3_single",
+   "r3_single"
+  ]
+ },
+ {
+  "seed": 20,
+  "method": "nearest+budget",
+  "wait_s": 4.091887523825972,
+  "intrusion_s": 61.70000000000049,
+  "deliveries": 25,
+  "closest_m": 0.9980035906363773,
+  "longest_stall_s": 0.0,
+  "responders": [
+   "r1_single",
+   "r2_single",
+   "r3_single"
+  ]
+ },
+ {
+  "seed": 20,
+  "method": "proposed-avoidable",
+  "wait_s": 4.4585541904943895,
+  "intrusion_s": 62.700000000000514,
+  "deliveries": 26,
+  "closest_m": 0.9846225769798447,
+  "longest_stall_s": 10.400000000049658,
+  "responders": [
+   "r1_single",
+   "r1_single",
+   "r2_single"
+  ]
+ },
+ {
+  "seed": 20,
+  "method": "proposed-avoidable+budget",
+  "wait_s": 4.391887523827404,
+  "intrusion_s": 60.20000000000047,
+  "deliveries": 22,
+  "closest_m": 0.9980035906363773,
+  "longest_stall_s": 12.000000000057298,
+  "responders": [
+   "r1_single",
+   "r2_single",
+   "r2_single"
+  ]
+ },
+ {
+  "seed": 21,
+  "method": "nearest",
+  "wait_s": 4.1521025705125725,
+  "intrusion_s": 63.80000000000056,
+  "deliveries": 26,
+  "closest_m": 0.9421882187583038,
+  "longest_stall_s": 0.0,
+  "responders": [
+   "r3_single",
+   "r2_single",
+   "r3_single"
+  ]
+ },
+ {
+  "seed": 21,
+  "method": "proposed",
+  "wait_s": 6.5294359038403655,
+  "intrusion_s": 83.9000000000002,
+  "deliveries": 28,
+  "closest_m": 0.9767935847869144,
+  "longest_stall_s": 0.0,
+  "responders": [
+   "r2_single",
+   "r2_single",
+   "r3_single"
+  ]
+ },
+ {
+  "seed": 21,
+  "method": "proposed+budget",
+  "wait_s": 6.996102570509261,
+  "intrusion_s": 77.80000000000035,
+  "deliveries": 25,
+  "closest_m": 1.0130436694484304,
+  "longest_stall_s": 0.0,
+  "responders": [
+   "r2_single",
+   "r2_single",
+   "r3_single"
+  ]
+ },
+ {
+  "seed": 21,
+  "method": "nearest+budget",
+  "wait_s": 4.083435903846303,
+  "intrusion_s": 61.40000000000061,
+  "deliveries": 25,
+  "closest_m": 1.0130436694484304,
+  "longest_stall_s": 0.0,
+  "responders": [
+   "r3_single",
+   "r2_single",
+   "r3_single"
+  ]
+ },
+ {
+  "seed": 21,
+  "method": "proposed-avoidable",
+  "wait_s": 4.320769237179202,
+  "intrusion_s": 78.49999999999999,
+  "deliveries": 27,
+  "closest_m": 0.9666059429008496,
+  "longest_stall_s": 0.0,
+  "responders": [
+   "r1_single",
+   "r1_single",
+   "r1_single"
+  ]
+ },
+ {
+  "seed": 21,
+  "method": "proposed-avoidable+budget",
+  "wait_s": 4.320769237179202,
+  "intrusion_s": 71.00000000000017,
+  "deliveries": 30,
+  "closest_m": 0.9666059429008496,
+  "longest_stall_s": 0.0,
+  "responders": [
+   "r1_single",
+   "r1_single",
+   "r1_single"
+  ]
+ },
+ {
+  "seed": 22,
+  "method": "nearest",
+  "wait_s": 35.18351819544004,
+  "intrusion_s": 94.19999999999985,
+  "deliveries": 22,
+  "closest_m": 0.965353918401697,
+  "longest_stall_s": 18.76799999995626,
+  "responders": [
+   "r3_single",
+   "r3_single",
+   "r2_single"
+  ]
+ },
+ {
+  "seed": 22,
+  "method": "proposed",
+  "wait_s": 35.18351819544004,
+  "intrusion_s": 94.19999999999985,
+  "deliveries": 22,
+  "closest_m": 0.965353918401697,
+  "longest_stall_s": 18.76799999995626,
+  "responders": [
+   "r3_single",
+   "r3_single",
+   "r2_single"
+  ]
+ },
+ {
+  "seed": 22,
+  "method": "proposed+budget",
+  "wait_s": 35.050184862106065,
+  "intrusion_s": 91.69999999999995,
+  "deliveries": 25,
+  "closest_m": 0.9978355936324874,
+  "longest_stall_s": 13.769999999967908,
+  "responders": [
+   "r3_single",
+   "r3_single",
+   "r1_single"
+  ]
+ },
+ {
+  "seed": 22,
+  "method": "nearest+budget",
+  "wait_s": 35.050184862106065,
+  "intrusion_s": 91.69999999999995,
+  "deliveries": 25,
+  "closest_m": 0.9978355936324874,
+  "longest_stall_s": 13.769999999967908,
+  "responders": [
+   "r3_single",
+   "r3_single",
+   "r1_single"
+  ]
+ },
+ {
+  "seed": 22,
+  "method": "proposed-avoidable",
+  "wait_s": 35.78351819544278,
+  "intrusion_s": 106.99999999999987,
+  "deliveries": 22,
+  "closest_m": 0.9457572806913478,
+  "longest_stall_s": 11.3300000000431,
+  "responders": [
+   "r2_single",
+   "r3_single",
+   "r2_single"
+  ]
+ },
+ {
+  "seed": 22,
+  "method": "proposed-avoidable+budget",
+  "wait_s": 35.75018486210917,
+  "intrusion_s": 101.99999999999979,
+  "deliveries": 22,
+  "closest_m": 1.097058442547606,
+  "longest_stall_s": 11.130000000042145,
+  "responders": [
+   "r2_single",
+   "r2_single",
+   "r1_single"
+  ]
+ },
+ {
+  "seed": 23,
+  "method": "nearest",
+  "wait_s": 3.2101488307146604,
+  "intrusion_s": 111.79999999999947,
+  "deliveries": 30,
+  "closest_m": 0.9070790098407293,
+  "longest_stall_s": 0.0,
+  "responders": [
+   "r3_single",
+   "r3_single",
+   "r3_single"
+  ]
+ },
+ {
+  "seed": 23,
+  "method": "proposed",
+  "wait_s": 4.719482164050635,
+  "intrusion_s": 101.6999999999997,
+  "deliveries": 32,
+  "closest_m": 0.9737249639210063,
+  "longest_stall_s": 0.0,
+  "responders": [
+   "r2_single",
+   "r1_single",
+   "r3_single"
+  ]
+ },
+ {
+  "seed": 23,
+  "method": "proposed+budget",
+  "wait_s": 4.154815497382086,
+  "intrusion_s": 88.19999999999976,
+  "deliveries": 26,
+  "closest_m": 0.9591740115412537,
+  "longest_stall_s": 0.0,
+  "responders": [
+   "r1_single",
+   "r2_single",
+   "r3_single"
+  ]
+ },
+ {
+  "seed": 23,
+  "method": "nearest+budget",
+  "wait_s": 3.8214821640471612,
+  "intrusion_s": 95.1,
+  "deliveries": 28,
+  "closest_m": 0.951591245651454,
+  "longest_stall_s": 0.0,
+  "responders": [
+   "r1_single",
+   "r2_single",
+   "r2_single"
+  ]
+ },
+ {
+  "seed": 23,
+  "method": "proposed-avoidable",
+  "wait_s": 4.086148830714277,
+  "intrusion_s": 101.59999999999937,
+  "deliveries": 34,
+  "closest_m": 0.9737249639210063,
+  "longest_stall_s": 0.0,
+  "responders": [
+   "r2_single",
+   "r1_single",
+   "r2_single"
+  ]
+ },
+ {
+  "seed": 23,
+  "method": "proposed-avoidable+budget",
+  "wait_s": 4.154815497382086,
+  "intrusion_s": 88.19999999999976,
+  "deliveries": 26,
+  "closest_m": 0.9591740115412537,
+  "longest_stall_s": 0.0,
+  "responders": [
+   "r1_single",
+   "r2_single",
+   "r3_single"
+  ]
+ },
+ {
+  "seed": 24,
+  "method": "nearest",
+  "wait_s": 4.8262933917738335,
+  "intrusion_s": 78.6999999999999,
+  "deliveries": 30,
+  "closest_m": 0.9892959844712039,
+  "longest_stall_s": 0.0,
+  "responders": [
+   "r3_single",
+   "r2_single",
+   "r2_single"
+  ]
+ },
+ {
+  "seed": 24,
+  "method": "proposed",
+  "wait_s": 5.667626725104377,
+  "intrusion_s": 74.19999999999978,
+  "deliveries": 30,
+  "closest_m": 0.8959253103023368,
+  "longest_stall_s": 0.0,
+  "responders": [
+   "r1_single",
+   "r2_single",
+   "r2_single"
+  ]
+ },
+ {
+  "seed": 24,
+  "method": "proposed+budget",
+  "wait_s": 5.0262933917708805,
+  "intrusion_s": 78.19999999999986,
+  "deliveries": 31,
+  "closest_m": 0.8959253103023368,
+  "longest_stall_s": 0.0,
+  "responders": [
+   "r1_single",
+   "r1_single",
+   "r2_single"
+  ]
+ },
+ {
+  "seed": 24,
+  "method": "nearest+budget",
+  "wait_s": 3.225626725100002,
+  "intrusion_s": 82.49999999999945,
+  "deliveries": 29,
+  "closest_m": 0.9872475998063552,
+  "longest_stall_s": 0.0,
+  "responders": [
+   "r3_single",
+   "r1_single",
+   "r1_single"
+  ]
+ },
+ {
+  "seed": 24,
+  "method": "proposed-avoidable",
+  "wait_s": 5.667626725104377,
+  "intrusion_s": 74.19999999999978,
+  "deliveries": 30,
+  "closest_m": 0.8959253103023368,
+  "longest_stall_s": 0.0,
+  "responders": [
+   "r1_single",
+   "r2_single",
+   "r2_single"
+  ]
+ },
+ {
+  "seed": 24,
+  "method": "proposed-avoidable+budget",
+  "wait_s": 5.167626725101989,
+  "intrusion_s": 68.70000000000017,
+  "deliveries": 29,
+  "closest_m": 0.8959253103023368,
+  "longest_stall_s": 0.0,
+  "responders": [
+   "r1_single",
+   "r2_single",
+   "r2_single"
+  ]
+ },
+ {
+  "seed": 25,
+  "method": "nearest",
+  "wait_s": 4.42260739681732,
+  "intrusion_s": 72.80000000000015,
+  "deliveries": 19,
+  "closest_m": 0.9216760787443674,
+  "longest_stall_s": 0.0,
+  "responders": [
+   "r3_single",
+   "r1_single",
+   "r3_single"
+  ]
+ },
+ {
+  "seed": 25,
+  "method": "proposed",
+  "wait_s": 17.893940730137924,
+  "intrusion_s": 65.8000000000004,
+  "deliveries": 16,
+  "closest_m": 0.9005848559108396,
+  "longest_stall_s": 0.0,
+  "responders": [
+   "r1_single",
+   "r1_single",
+   "r3_single"
+  ]
+ },
+ {
+  "seed": 25,
+  "method": "proposed+budget",
+  "wait_s": 17.9939407301384,
+  "intrusion_s": 54.200000000000486,
+  "deliveries": 16,
+  "closest_m": 0.9005848559108396,
+  "longest_stall_s": 0.0,
+  "responders": [
+   "r1_single",
+   "r1_single",
+   "r2_single"
+  ]
+ },
+ {
+  "seed": 25,
+  "method": "nearest+budget",
+  "wait_s": 4.389274063483827,
+  "intrusion_s": 62.3000000000004,
+  "deliveries": 18,
+  "closest_m": 0.9216760787443674,
+  "longest_stall_s": 0.0,
+  "responders": [
+   "r3_single",
+   "r1_single",
+   "r2_single"
+  ]
+ },
+ {
+  "seed": 25,
+  "method": "proposed-avoidable",
+  "wait_s": 4.42260739681732,
+  "intrusion_s": 72.80000000000015,
+  "deliveries": 19,
+  "closest_m": 0.9216760787443674,
+  "longest_stall_s": 0.0,
+  "responders": [
+   "r3_single",
+   "r1_single",
+   "r3_single"
+  ]
+ },
+ {
+  "seed": 25,
+  "method": "proposed-avoidable+budget",
+  "wait_s": 4.389274063483827,
+  "intrusion_s": 62.3000000000004,
+  "deliveries": 18,
+  "closest_m": 0.9216760787443674,
+  "longest_stall_s": 0.0,
+  "responders": [
+   "r3_single",
+   "r1_single",
+   "r2_single"
+  ]
+ },
+ {
+  "seed": 26,
+  "method": "nearest",
+  "wait_s": 5.222058346104784,
+  "intrusion_s": 85.39999999999968,
+  "deliveries": 29,
+  "closest_m": 0.8033020667062033,
+  "longest_stall_s": 0.0,
+  "responders": [
+   "r1_single",
+   "r1_single",
+   "r1_single"
+  ]
+ },
+ {
+  "seed": 26,
+  "method": "proposed",
+  "wait_s": 5.222058346104784,
+  "intrusion_s": 85.39999999999968,
+  "deliveries": 29,
+  "closest_m": 0.8033020667062033,
+  "longest_stall_s": 0.0,
+  "responders": [
+   "r1_single",
+   "r1_single",
+   "r1_single"
+  ]
+ },
+ {
+  "seed": 26,
+  "method": "proposed+budget",
+  "wait_s": 5.208058346107658,
+  "intrusion_s": 82.09999999999968,
+  "deliveries": 30,
+  "closest_m": 0.9342039411869482,
+  "longest_stall_s": 0.0,
+  "responders": [
+   "r3_single",
+   "r3_single",
+   "r1_single"
+  ]
+ },
+ {
+  "seed": 26,
+  "method": "nearest+budget",
+  "wait_s": 4.5087250127719285,
+  "intrusion_s": 75.59999999999977,
+  "deliveries": 26,
+  "closest_m": 1.0282234079971904,
+  "longest_stall_s": 0.0,
+  "responders": [
+   "r1_single",
+   "r3_single",
+   "r2_single"
+  ]
+ },
+ {
+  "seed": 26,
+  "method": "proposed-avoidable",
+  "wait_s": 5.172058346108453,
+  "intrusion_s": 80.09999999999988,
+  "deliveries": 28,
+  "closest_m": 0.988373439563404,
+  "longest_stall_s": 0.0,
+  "responders": [
+   "r3_single",
+   "r3_single",
+   "r2_single"
+  ]
+ },
+ {
+  "seed": 26,
+  "method": "proposed-avoidable+budget",
+  "wait_s": 5.208058346107658,
+  "intrusion_s": 82.09999999999968,
+  "deliveries": 30,
+  "closest_m": 0.9342039411869482,
+  "longest_stall_s": 0.0,
+  "responders": [
+   "r3_single",
+   "r3_single",
+   "r1_single"
+  ]
+ },
+ {
+  "seed": 27,
+  "method": "nearest",
+  "wait_s": 4.8233913724637345,
+  "intrusion_s": 64.20000000000047,
+  "deliveries": 28,
+  "closest_m": 0.9615970709713575,
+  "longest_stall_s": 0.0,
+  "responders": [
+   "r2_single",
+   "r1_single",
+   "r1_single"
+  ]
+ },
+ {
+  "seed": 27,
+  "method": "proposed",
+  "wait_s": 4.753391372464134,
+  "intrusion_s": 62.100000000000506,
+  "deliveries": 29,
+  "closest_m": 0.9621087294594638,
+  "longest_stall_s": 0.0,
+  "responders": [
+   "r1_single",
+   "r2_single",
+   "r3_single"
+  ]
+ },
+ {
+  "seed": 27,
+  "method": "proposed+budget",
+  "wait_s": 5.230724705795526,
+  "intrusion_s": 61.00000000000052,
+  "deliveries": 28,
+  "closest_m": 0.9581032560076764,
+  "longest_stall_s": 0.0,
+  "responders": [
+   "r1_single",
+   "r3_single",
+   "r2_single"
+  ]
+ },
+ {
+  "seed": 27,
+  "method": "nearest+budget",
+  "wait_s": 4.625391372462064,
+  "intrusion_s": 61.30000000000054,
+  "deliveries": 28,
+  "closest_m": 0.9520764620687348,
+  "longest_stall_s": 0.0,
+  "responders": [
+   "r2_single",
+   "r1_single",
+   "r1_single"
+  ]
+ },
+ {
+  "seed": 27,
+  "method": "proposed-avoidable",
+  "wait_s": 4.753391372464134,
+  "intrusion_s": 62.100000000000506,
+  "deliveries": 29,
+  "closest_m": 0.9621087294594638,
+  "longest_stall_s": 0.0,
+  "responders": [
+   "r1_single",
+   "r2_single",
+   "r3_single"
+  ]
+ },
+ {
+  "seed": 27,
+  "method": "proposed-avoidable+budget",
+  "wait_s": 5.230724705795526,
+  "intrusion_s": 61.00000000000052,
+  "deliveries": 28,
+  "closest_m": 0.9581032560076764,
+  "longest_stall_s": 0.0,
+  "responders": [
+   "r1_single",
+   "r3_single",
+   "r2_single"
+  ]
+ },
+ {
+  "seed": 28,
+  "method": "nearest",
+  "wait_s": 5.295999383553091,
+  "intrusion_s": 65.80000000000031,
+  "deliveries": 34,
+  "closest_m": 0.9621524613340294,
+  "longest_stall_s": 0.0,
+  "responders": [
+   "r1_single",
+   "r2_single",
+   "r3_single"
+  ]
+ },
+ {
+  "seed": 28,
+  "method": "proposed",
+  "wait_s": 6.8853327168737195,
+  "intrusion_s": 56.3000000000003,
+  "deliveries": 33,
+  "closest_m": 0.9621524613340294,
+  "longest_stall_s": 0.0,
+  "responders": [
+   "r1_single",
+   "r1_single",
+   "r3_single"
+  ]
+ },
+ {
+  "seed": 28,
+  "method": "proposed+budget",
+  "wait_s": 4.975999383546021,
+  "intrusion_s": 59.300000000000345,
+  "deliveries": 30,
+  "closest_m": 0.987731973260037,
+  "longest_stall_s": 39.1620000001644,
+  "responders": [
+   "r3_single",
+   "r1_single",
+   "r1_single"
+  ]
+ },
+ {
+  "seed": 28,
+  "method": "nearest+budget",
+  "wait_s": 5.607332716883093,
+  "intrusion_s": 63.1000000000004,
+  "deliveries": 33,
+  "closest_m": 0.970983523180815,
+  "longest_stall_s": 0.0,
+  "responders": [
+   "r3_single",
+   "r3_single",
+   "r2_single"
+  ]
+ },
+ {
+  "seed": 28,
+  "method": "proposed-avoidable",
+  "wait_s": 4.267332716879821,
+  "intrusion_s": 70.5000000000002,
+  "deliveries": 35,
+  "closest_m": 0.9621524613340294,
+  "longest_stall_s": 0.0,
+  "responders": [
+   "r1_single",
+   "r3_single",
+   "r3_single"
+  ]
+ },
+ {
+  "seed": 28,
+  "method": "proposed-avoidable+budget",
+  "wait_s": 5.607332716883093,
+  "intrusion_s": 63.1000000000004,
+  "deliveries": 33,
+  "closest_m": 0.970983523180815,
+  "longest_stall_s": 0.0,
+  "responders": [
+   "r3_single",
+   "r3_single",
+   "r2_single"
+  ]
+ },
+ {
+  "seed": 29,
+  "method": "nearest",
+  "wait_s": 10.322383756882479,
+  "intrusion_s": 53.6000000000004,
+  "deliveries": 24,
+  "closest_m": 0.9607058798157799,
+  "longest_stall_s": 11.50000000005491,
+  "responders": [
+   "r1_single",
+   "r3_single",
+   "r3_single"
+  ]
+ },
+ {
+  "seed": 29,
+  "method": "proposed",
+  "wait_s": 11.170383756880858,
+  "intrusion_s": 47.10000000000031,
+  "deliveries": 25,
+  "closest_m": 1.0090218334535923,
+  "longest_stall_s": 11.300000000053956,
+  "responders": [
+   "r3_single",
+   "r3_single",
+   "r1_single"
+  ]
+ },
+ {
+  "seed": 29,
+  "method": "proposed+budget",
+  "wait_s": 11.203717090214349,
+  "intrusion_s": 46.10000000000036,
+  "deliveries": 24,
+  "closest_m": 1.0090218334535923,
+  "longest_stall_s": 12.000000000057298,
+  "responders": [
+   "r3_single",
+   "r3_single",
+   "r1_single"
+  ]
+ },
+ {
+  "seed": 29,
+  "method": "nearest+budget",
+  "wait_s": 10.222383756882001,
+  "intrusion_s": 62.90000000000055,
+  "deliveries": 23,
+  "closest_m": 0.9607110932102835,
+  "longest_stall_s": 10.749999999996845,
+  "responders": [
+   "r1_single",
+   "r3_single",
+   "r3_single"
+  ]
+ },
+ {
+  "seed": 29,
+  "method": "proposed-avoidable",
+  "wait_s": 10.591050423549348,
+  "intrusion_s": 46.900000000000404,
+  "deliveries": 23,
+  "closest_m": 0.9967857916439596,
+  "longest_stall_s": 0.0,
+  "responders": [
+   "r3_single",
+   "r2_single",
+   "r1_single"
+  ]
+ },
+ {
+  "seed": 29,
+  "method": "proposed-avoidable+budget",
+  "wait_s": 10.557717090215855,
+  "intrusion_s": 51.900000000000475,
+  "deliveries": 24,
+  "closest_m": 1.0090218334535923,
+  "longest_stall_s": 0.0,
+  "responders": [
+   "r3_single",
+   "r2_single",
+   "r1_single"
+  ]
+ },
+ {
+  "seed": 30,
+  "method": "nearest",
+  "wait_s": 3.876045679278114,
+  "intrusion_s": 86.69999999999997,
+  "deliveries": 28,
+  "closest_m": 0.9636364335516028,
+  "longest_stall_s": 0.0,
+  "responders": [
+   "r1_single",
+   "r3_single",
+   "r1_single"
+  ]
+ },
+ {
+  "seed": 30,
+  "method": "proposed",
+  "wait_s": 5.120045679280189,
+  "intrusion_s": 87.99999999999963,
+  "deliveries": 27,
+  "closest_m": 0.9655098238057238,
+  "longest_stall_s": 0.0,
+  "responders": [
+   "r1_single",
+   "r1_single",
+   "r3_single"
+  ]
+ },
+ {
+  "seed": 30,
+  "method": "proposed+budget",
+  "wait_s": 4.07937901261121,
+  "intrusion_s": 72.20000000000006,
+  "deliveries": 26,
+  "closest_m": 0.9591039714780141,
+  "longest_stall_s": 0.0,
+  "responders": [
+   "r1_single",
+   "r1_single",
+   "r3_single"
+  ]
+ },
+ {
+  "seed": 30,
+  "method": "nearest+budget",
+  "wait_s": 4.07937901261121,
+  "intrusion_s": 72.20000000000006,
+  "deliveries": 26,
+  "closest_m": 0.9591039714780141,
+  "longest_stall_s": 0.0,
+  "responders": [
+   "r1_single",
+   "r1_single",
+   "r3_single"
+  ]
+ },
+ {
+  "seed": 30,
+  "method": "proposed-avoidable",
+  "wait_s": 5.120045679280189,
+  "intrusion_s": 87.99999999999963,
+  "deliveries": 27,
+  "closest_m": 0.9655098238057238,
+  "longest_stall_s": 0.0,
+  "responders": [
+   "r1_single",
+   "r1_single",
+   "r3_single"
+  ]
+ },
+ {
+  "seed": 30,
+  "method": "proposed-avoidable+budget",
+  "wait_s": 4.07937901261121,
+  "intrusion_s": 72.20000000000006,
+  "deliveries": 26,
+  "closest_m": 0.9591039714780141,
+  "longest_stall_s": 0.0,
+  "responders": [
+   "r1_single",
+   "r1_single",
+   "r3_single"
+  ]
+ }
+]

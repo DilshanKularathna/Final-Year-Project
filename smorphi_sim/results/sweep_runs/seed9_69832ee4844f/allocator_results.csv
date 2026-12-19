@@ -1,0 +1,2 @@
+allocator,scenario,seed,simulated_seconds,help_requests_made,help_requests_completed,help_requests_unanswered,mean_help_wait_seconds,mean_true_onset_wait_seconds,max_help_wait_seconds,max_true_onset_wait_seconds,false_dispatches,false_dispatch_intrusion_robot_seconds,deliveries_completed,robot_seconds_within_1_2m,max_robots_within_1_2m,log_file
+motion,busy,9,180.0,7,7,0,20.778,19.828,28.756,27.83,3,104.6,10,194.7,3,results\sweep_runs\seed9_69832ee4844f\run_logs\run_busy_motion_seed9_20261219T125753_77b4f17f.jsonl

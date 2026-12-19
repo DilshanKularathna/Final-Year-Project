@@ -1,7 +1,7 @@
 {
     "duration": 180,
     "seeds": "1-50",
-    "workers": 4,
+    "workers": 6,
     "scenarios": [
         "busy"
     ],

@@ -1,0 +1,4 @@
+seed,method,scenario,budget,trigger,space,crossing,w1,w2,w3,k,lambda,theta_r,duration,request_interval,wait_mean_s,wait_max_s,trigger_wait_mean_s,intrusion_robot_s,max_robots_within_1_2m,deliveries,near_misses,false_dispatches,false_dispatch_intrusion_robot_s
+1,nearest,busy,none,rule,fixed,binary,1,0.5,5,1,5,0.6,60.0,,7.029999999999291,7.029999999999291,7.029999999999291,49.90000000000025,1,5,5,0,0.0
+2,nearest,busy,none,rule,fixed,binary,1,0.5,5,1,5,0.6,60.0,,20.230000000015423,20.230000000015423,20.230000000015423,66.49999999999974,3,1,79,0,0.0
+3,nearest,busy,none,rule,fixed,binary,1,0.5,5,1,5,0.6,60.0,,23.430000000019334,23.430000000019334,23.430000000019334,47.600000000000406,1,1,35,0,0.0

@@ -1,0 +1,7 @@
+allocator,scenario,seed,simulated_seconds,help_requests_made,help_requests_completed,help_requests_unanswered,mean_help_wait_seconds,mean_true_onset_wait_seconds,false_dispatches,false_dispatch_intrusion_robot_seconds,deliveries_completed,robot_seconds_within_1_2m,max_robots_within_1_2m,log_file
+motion+budget+X-avoidable-posthoc,busy,1,60.0,2,2,0,15.895,15.432,1,1.0,2,20.6,1,results\smoke\run_logs\run_busy_motion+budget+X-avoidable-posthoc_seed1_20261219T023216_d897a913.jsonl
+motion+budget+X-avoidable-posthoc,busy,2,60.0,2,2,0,17.778,17.315,1,3.5,1,47.2,3,results\smoke\run_logs\run_busy_motion+budget+X-avoidable-posthoc_seed2_20261219T023237_3e0d86de.jsonl
+motion+budget+X-avoidable-posthoc,busy,3,60.0,3,3,0,17.887,17.578,2,14.1,2,50.4,3,results\smoke\run_logs\run_busy_motion+budget+X-avoidable-posthoc_seed3_20261219T023257_ff775dfc.jsonl
+proposed+budget+X-avoidable_length-posthoc,scripted,1,60.0,2,2,0,3.453,3.453,1,1.2,3,49.1,2,results\smoke\run_logs\run_scripted_proposed+budget+X-avoidable_length-posthoc_seed1_20261219T121701_9eccf1c5.jsonl
+proposed+budget+X-avoidable_length-posthoc,scripted,2,60.0,2,2,0,3.656,3.656,1,1.5,3,49.2,2,results\smoke\run_logs\run_scripted_proposed+budget+X-avoidable_length-posthoc_seed2_20261219T121703_8c623fbc.jsonl
+proposed+budget+X-avoidable_length-posthoc,scripted,3,60.0,2,2,0,3.502,3.502,1,1.2,3,48.8,2,results\smoke\run_logs\run_scripted_proposed+budget+X-avoidable_length-posthoc_seed3_20261219T121706_d04c6cc7.jsonl
