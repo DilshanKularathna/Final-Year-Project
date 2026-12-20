@@ -478,7 +478,7 @@ def run(
                             zip(scenario_spec.help_request_times, scenario_spec.help_stop_seconds)))
                     gesture = 1.0 if true_need or upcoming is not None else 0.0
                     r_h = readiness(dwell, orientation, activity_label, gesture, speed)
-                    if r_h < 0.6:
+                    if r_h < theta_r:
                         fuzzy_false_latched = False
                     if r_h >= theta_r and not fuzzy_false_latched:
                         onset = scripted_need_onset if scenario_spec is None and true_need else upcoming
@@ -539,6 +539,14 @@ def run(
                             ) < 1.6:
                                 random_yield_robots.add(name)
 
+                # Help-goal stand-off: the worker can drift toward a goal set a moment earlier,
+                # leaving it inside the planner's human clearance zone (no path, robot freezes).
+                _hp = snapshot.human_position
+                _standoff = planner.human_safety_radius + planner.robot_radius + 0.05
+                for _help in scheduler.tasks:
+                    if _help.kind == "HUMAN_HELP" and not _help.completed:
+                        if np.hypot(_help.delivery[0] - _hp[0], _help.delivery[1] - _hp[1]) < _standoff:
+                            _help.delivery = (float(_hp[0] - max(1.0, _standoff)), float(_hp[1]))
                 order = priority_order(list(robots), scheduler.task_for)
                 goal_of = lambda name: (
                     tuple(scheduler.task_for(name).goal()) if scheduler.task_for(name) else None
