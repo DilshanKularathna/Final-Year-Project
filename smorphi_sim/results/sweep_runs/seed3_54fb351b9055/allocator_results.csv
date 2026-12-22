@@ -1,2 +1,0 @@
-allocator,scenario,seed,simulated_seconds,help_requests_made,help_requests_completed,help_requests_unanswered,mean_help_wait_seconds,mean_true_onset_wait_seconds,max_help_wait_seconds,max_true_onset_wait_seconds,false_dispatches,false_dispatch_intrusion_robot_seconds,deliveries_completed,robot_seconds_within_1_2m,max_robots_within_1_2m,log_file
-proposed+budget,busy,3,180.0,8,8,0,17.437,16.486,40.392,39.42,4,17.0,11,143.7,3,results\sweep_runs\seed3_54fb351b9055\run_logs\run_busy_proposed+budget_seed3_20261219T123527_22072eaf.jsonl

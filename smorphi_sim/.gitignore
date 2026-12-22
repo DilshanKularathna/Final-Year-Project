@@ -1,0 +1,6 @@
+
+run_logs/
+results/sweep_runs/
+__pycache__/
+*.pyc
+*.bak

@@ -1,2 +1,0 @@
-allocator,scenario,seed,simulated_seconds,help_requests_made,help_requests_completed,help_requests_unanswered,mean_help_wait_seconds,mean_true_onset_wait_seconds,max_help_wait_seconds,max_true_onset_wait_seconds,false_dispatches,false_dispatch_intrusion_robot_seconds,deliveries_completed,robot_seconds_within_1_2m,max_robots_within_1_2m,log_file
-proposed+X-avoidable-posthoc,busy,2,180.0,6,6,0,10.795,9.845,22.956,22.03,2,10.3,18,107.9,3,results\sweep_runs\seed2_2b8e4132418a\run_logs\run_busy_proposed+X-avoidable-posthoc_seed2_20261219T131903_0e88eb10.jsonl
