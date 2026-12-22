@@ -23,6 +23,8 @@ FIELDS = ["seed", "method", "scenario", "budget", "trigger", "space", "crossing"
           "trigger_wait_mean_s", "intrusion_robot_s", "max_robots_within_1_2m",
           "deliveries", "near_misses"]
 FIELDS.extend(["false_dispatches", "false_dispatch_intrusion_robot_s"])
+FIELDS.extend(["close_episodes", "close_robot_s", "min_dist_m", "robot_s_within_1_2m",
+               "time_ge2_within_1_2m_s", "over_budget_s"])
 
 
 def parse_seeds(value):
@@ -135,6 +137,11 @@ def _run_job(job):
     steps = [e for e in events if e.get("record_type") == "control_step"]
     intrusion = 0.0
     max_near = near_misses = 0
+    close_prev = False
+    close_episodes = 0
+    min_dist = float("inf")
+    near_steps = ge2_steps = over_steps = 0
+    k_budget = int(float(job.get("k") or 1))
     for s in steps:
         worker = (s["worker_pose"]["x"], s["worker_pose"]["y"])
         zone = (activity_scaled_space(worker, s.get("activity_label", "IDLE"))
@@ -145,6 +152,17 @@ def _run_job(job):
         near = sum(np.linalg.norm(np.asarray(p) - worker) <= 1.2 for p in poses)
         max_near = max(max_near, near)
         near_misses += sum(np.linalg.norm(np.asarray(p) - worker) < 0.4 for p in poses)
+        dists = [float(np.linalg.norm(np.asarray(p) - worker)) for p in poses]
+        if dists:
+            min_dist = min(min_dist, min(dists))
+        close_now = any(d < 0.4 for d in dists)
+        if close_now and not close_prev:
+            close_episodes += 1
+        close_prev = close_now
+        n12 = sum(d <= 1.2 for d in dists)
+        near_steps += n12
+        ge2_steps += int(n12 >= 2)
+        over_steps += int(occupancy(poses, zone) > k_budget)
     deliveries = sum(e.get("event") == "task_completed" and e.get("task_kind") == "DELIVERY" for e in events)
     return {**{f: job.get(f, "") for f in FIELDS[:15]},
             "wait_mean_s": float(np.mean(true_wait)) if true_wait else "",
@@ -153,7 +171,11 @@ def _run_job(job):
             "intrusion_robot_s": intrusion, "max_robots_within_1_2m": max_near,
             "deliveries": deliveries, "near_misses": near_misses,
             "false_dispatches": summary.get("false_dispatches", 0),
-            "false_dispatch_intrusion_robot_s": summary.get("false_dispatch_intrusion_robot_seconds", 0.0)}
+            "false_dispatch_intrusion_robot_s": summary.get("false_dispatch_intrusion_robot_seconds", 0.0),
+            "close_episodes": close_episodes, "close_robot_s": 0.1 * near_misses,
+            "min_dist_m": (min_dist if min_dist != float("inf") else ""),
+            "robot_s_within_1_2m": 0.1 * near_steps,
+            "time_ge2_within_1_2m_s": 0.1 * ge2_steps, "over_budget_s": 0.1 * over_steps}
 
 
 def run(config_path, seeds_arg=None, final=False):
