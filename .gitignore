@@ -4,5 +4,7 @@
 .vscode/launch.json
 .vscode/ipch
 .claude
+.kilo/
+.kilocode/
 Sim/__pycache__/*
 smorphi_sim/backups/
