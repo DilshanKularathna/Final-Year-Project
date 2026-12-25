@@ -1,0 +1,135 @@
+{
+  "duration": 180,
+  "seeds": "101-200",
+  "workers": 4,
+  "scenarios": [
+    "busy"
+  ],
+  "grid": {
+    "w1": [
+      1
+    ],
+    "w2": [
+      0.5
+    ],
+    "w3": [
+      5
+    ],
+    "k": [
+      1
+    ],
+    "lambda": [
+      5
+    ],
+    "theta_r": [
+      0.6
+    ],
+    "crossing": [
+      "binary"
+    ]
+  },
+  "settings": [
+    {
+      "method": "nearest",
+      "trigger": "fuzzy",
+      "space": "fixed",
+      "budget": "none",
+      "request_interval": 40
+    },
+    {
+      "method": "nearest",
+      "trigger": "fuzzy",
+      "space": "fixed",
+      "budget": "soft",
+      "request_interval": 40
+    },
+    {
+      "method": "nearest",
+      "trigger": "fuzzy",
+      "space": "activity",
+      "budget": "none",
+      "request_interval": 40
+    },
+    {
+      "method": "nearest",
+      "trigger": "fuzzy",
+      "space": "activity",
+      "budget": "soft",
+      "request_interval": 40
+    },
+    {
+      "method": "motion",
+      "trigger": "fuzzy",
+      "space": "fixed",
+      "budget": "none",
+      "request_interval": 40
+    },
+    {
+      "method": "motion",
+      "trigger": "fuzzy",
+      "space": "fixed",
+      "budget": "soft",
+      "request_interval": 40
+    },
+    {
+      "method": "motion",
+      "trigger": "fuzzy",
+      "space": "activity",
+      "budget": "none",
+      "request_interval": 40
+    },
+    {
+      "method": "motion",
+      "trigger": "fuzzy",
+      "space": "activity",
+      "budget": "soft",
+      "request_interval": 40
+    },
+    {
+      "method": "proposed",
+      "trigger": "fuzzy",
+      "space": "fixed",
+      "budget": "none",
+      "request_interval": 40,
+      "crossing": "binary",
+      "w3": 5
+    },
+    {
+      "method": "proposed",
+      "trigger": "fuzzy",
+      "space": "fixed",
+      "budget": "soft",
+      "request_interval": 40,
+      "crossing": "binary",
+      "w3": 5
+    },
+    {
+      "method": "proposed",
+      "trigger": "fuzzy",
+      "space": "activity",
+      "budget": "none",
+      "request_interval": 40,
+      "crossing": "binary",
+      "w3": 5
+    },
+    {
+      "method": "proposed",
+      "trigger": "fuzzy",
+      "space": "activity",
+      "budget": "soft",
+      "request_interval": 40,
+      "crossing": "binary",
+      "w3": 5
+    },
+    {
+      "method": "proposed",
+      "trigger": "fuzzy",
+      "space": "activity",
+      "budget": "soft",
+      "request_interval": 40,
+      "crossing": "binary",
+      "w3": 0
+    }
+  ],
+  "output_csv": "results/final_B.csv"
+}

@@ -10,13 +10,29 @@ platformio run -e robot3
 platformio run -e robot4
 ```
 
-## Compile + Upload
+## Compile + Upload (USB)
 ```
 platformio run -e robot1 --target upload
 platformio run -e robot2 --target upload
 platformio run -e robot3 --target upload
 platformio run -e robot4 --target upload
 ```
+
+## OTA Upload (Wi-Fi / ArduinoOTA)
+1. Copy `include/ota_secrets.h.example` to `include/ota_secrets.h` (gitignored) and set `WIFI_SSID`, `WIFI_PASSWORD`, and `OTA_PASSWORD`.
+2. Update `--auth=` in `platformio.ini` (`[env:robotN_ota]`) to match `OTA_PASSWORD`.
+3. Flash once over USB so the robot boots with `RobotOTA` enabled:
+   ```
+   platformio run -e robot1 --target upload
+   ```
+4. Upload subsequent updates wirelessly:
+   ```
+   platformio run -e robot1_ota --target upload
+   platformio run -e robot2_ota --target upload
+   platformio run -e robot3_ota --target upload
+   platformio run -e robot4_ota --target upload
+   ```
+   If `robotN.local` fails to resolve on Windows, replace `upload_port` with the robot's IP printed on Serial (`[OTA] Ready at ...`).
 
 ## Open Serial Monitor
 ```

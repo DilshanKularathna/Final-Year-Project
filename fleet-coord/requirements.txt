@@ -1,0 +1,3 @@
+numpy>=1.24
+opencv-contrib-python>=4.8   # ArUco is in the contrib build; on a headless server use opencv-contrib-python-headless
+pytest>=7                    # tests only

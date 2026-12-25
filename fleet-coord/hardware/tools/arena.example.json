@@ -1,0 +1,14 @@
+{
+  "camera": {
+    "source": "http://192.168.50.20:8080/video",
+    "note": "Android 'IP Webcam' app: http://<phone-ip>:8080/video . Or a USB/DroidCam index like 0."
+  },
+  "aruco_dictionary": "DICT_4X4_50",
+  "arena": { "x_min": 0.0, "x_max": 3.0, "y_min": 0.0, "y_max": 2.0 },
+  "robots": {
+    "1": { "tag_id": 0, "host": "192.168.50.101", "port": 4210, "heading_offset_rad": 0.0 },
+    "2": { "tag_id": 1, "host": "192.168.50.102", "port": 4210, "heading_offset_rad": 0.0 }
+  },
+  "tag_plane": null,
+  "floor": null
+}

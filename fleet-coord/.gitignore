@@ -1,0 +1,7 @@
+firmware/smorphi_udp_bridge/config.h
+hardware/smorphi_bridge/robots.json
+__pycache__/
+*.pyc
+hardware/tools/arena.json
+logs/
+.pytest_cache/

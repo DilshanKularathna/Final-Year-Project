@@ -1,0 +1,1 @@
+{"params": {"w1": 1.0, "w2": 0.5, "k": 1, "lambda": 5.0, "theta_r": 0.6}, "note": "frozen defaults; w3 set per arm in configs"}
