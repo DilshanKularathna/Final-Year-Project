@@ -1,7 +1,9 @@
 [CmdletBinding()]
 param(
     # Override automatic selection if the laptop has a VPN or several active adapters.
-    [string]$HostIP
+    [string]$HostIP,
+    [switch]$OpenLoopBench,
+    [double]$Speed = 0.35
 )
 
 $ErrorActionPreference = "Stop"
@@ -9,6 +11,8 @@ $toolsDir = Split-Path -Parent $MyInvocation.MyCommand.Path
 $fleetRoot = (Resolve-Path (Join-Path $toolsDir "..\..")).Path
 $serverScript = Join-Path $toolsDir "phone_camera_server.py"
 $viewerScript = Join-Path $toolsDir "find_tags.py"
+$benchScript = Join-Path $toolsDir "open_loop_tag21_bench.py"
+$arenaConfig = Join-Path $toolsDir "arena.json"
 $venvPython = Join-Path $fleetRoot ".venv\Scripts\python.exe"
 
 if (Test-Path $venvPython) {
@@ -61,7 +65,11 @@ try {
     Write-Host "Local OpenCV stream: http://127.0.0.1:8765/video"
     Write-Host "Phone CA file (one-time trust setup): $certPath"
     Write-Host "Connect the phone to the same Wi-Fi, open the phone URL, and tap Start camera."
-    Write-Host "The live preview opens below. Press q in the preview to stop the test and server."
+    if ($OpenLoopBench) {
+        Write-Host "After you press Enter, the Robo 1 / tag 21 open-loop bench will open."
+    } else {
+        Write-Host "The live preview opens below. Press q in the preview to stop the test and server."
+    }
 
     $serverOut = Join-Path $env:TEMP "fleet-coord-phone-camera-server.out.log"
     $serverErr = Join-Path $env:TEMP "fleet-coord-phone-camera-server.err.log"
@@ -89,7 +97,11 @@ try {
     }
 
     Read-Host "On your phone, open the printed URL and tap Start camera; then press Enter here"
-    & $python $viewerScript --source "http://127.0.0.1:8765/video"
+    if ($OpenLoopBench) {
+        & $python $benchScript --config $arenaConfig --camera-source "http://127.0.0.1:8765/video" --speed $Speed
+    } else {
+        & $python $viewerScript --source "http://127.0.0.1:8765/video"
+    }
     if ($LASTEXITCODE -and $LASTEXITCODE -ne 0) {
         throw "Camera preview exited with code $LASTEXITCODE."
     }

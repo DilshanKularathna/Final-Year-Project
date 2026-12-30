@@ -1,0 +1,27 @@
+{
+  "camera": {
+    "source": "http://127.0.0.1:8765/video",
+    "mount_height_cm": 105,
+    "tilt_from_horizontal_deg": [30, 45],
+    "note": "Robo 1 / AprilTag 21 single-robot bench. Set source to the active camera."
+  },
+  "aruco_dictionary": "DICT_APRILTAG_36h11",
+  "tag_size_cm": 14,
+  "robot_height_cm": 20,
+  "arena": {
+    "x_min": 0.0,
+    "x_max": 3.0,
+    "y_min": 0.0,
+    "y_max": 2.0
+  },
+  "robots": {
+    "1": {
+      "tag_id": 21,
+      "host": "192.168.50.101",
+      "port": 4210,
+      "heading_offset_rad": 0.0
+    }
+  },
+  "tag_plane": null,
+  "floor": null
+}

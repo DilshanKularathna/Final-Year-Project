@@ -88,6 +88,85 @@ Safety built in: a robot stops if its tag isn't seen for 0.4 s, if it leaves the
 
 Every run writes `logs/go_to_point_<time>.csv` (pose, target, command, status at 20 Hz).
 
+## Single-robot bench: Robo 1 with AprilTag 21
+
+This bench is set up for `DICT_APRILTAG_36h11` ID 21, a roughly 14 cm square
+tag, a 20 cm tall Smorphi, and a camera lens about 105 cm above the floor,
+tilted 30–45° downward from horizontal. It starts at 0.08 m/s and connects only
+to robot 1. These setup measurements are recorded in the config; the tag-plane
+calibration below maps the oblique camera image to floor coordinates.
+
+From the `Final-Year-Project` PowerShell prompt, initialize the bench config:
+
+```powershell
+.\run_robo1_tag21_bench.ps1
+```
+
+Edit `fleet-coord\hardware\tools\arena.robo1_tag21.json`: set `camera.source`
+to the active camera and `robots.1.host` to Robo 1's bridge IP. Keep the
+dictionary and tag ID as `DICT_APRILTAG_36h11` and `21`.
+
+For the mapped go-to-point run, with the camera mount fixed, place Robo 1 on at
+least four measured floor marks (six to nine spread across the area is better)
+and run:
+
+```powershell
+.\run_robo1_tag21_bench.ps1 -Calibrate
+```
+
+Press SPACE at each mark and enter the mark's floor `x y` in metres. Press `f`
+to inspect fit error and `s` to save. Then calibrate Robo 1's forward direction:
+
+```powershell
+python .\fleet-coord\hardware\tools\calib_heading.py --config .\fleet-coord\hardware\tools\arena.robo1_tag21.json --robot 1
+```
+
+Start the low-speed go-to-point bench with:
+
+```powershell
+.\run_robo1_tag21_bench.ps1
+```
+
+Left-click the map to move; right-click to turn; SPACE stops; `e` latches
+e-stop; `r` releases it; `q` stops and exits. The runner requires a saved
+tag-plane calibration before it will start. Recalibrate if the camera or tag
+mount moves.
+
+If you cannot place floor marks now, run the camera-guarded open-loop jog mode:
+
+```powershell
+.\run_robo1_tag21_bench.ps1 -OpenLoop
+```
+
+This mode needs no floor calibration. In the camera window, tap `W`/`S` for
+forward/back, `A`/`D` for sideways, or `J`/`L` to rotate. Each tap sends a
+0.20-second pulse at 0.35 m/s by default; tag loss blocks new pulses and stops an active
+pulse. The preview reports the velocity the firmware actually applied and its
+e-stop state. SPACE stops, `e` latches e-stop, `r` releases it, and `q` exits. This is
+a directional motion and tag-visibility bench; it does not estimate a metric
+target position or perform map-based go-to-point until a tag-plane calibration
+is available.
+
+When `-OpenLoop` is selected from the project root, the launcher reads
+`fleet-coord\hardware\tools\arena.json` if it exists, reusing its camera source
+and Robo 1 IP. Tag 21 and `DICT_APRILTAG_36h11` are selected in memory for this
+bench; your saved arena config is not rewritten. Close the old `find_tags`
+window first if it is using a USB camera, then run the open-loop command. The
+runner prints the saved camera source and waits for Enter, so you can start the
+phone camera stream before it connects.
+
+For the built-in phone page at `https://<laptop-ip>:8443/`, use this combined
+startup from the project root instead:
+
+```powershell
+powershell.exe -ExecutionPolicy Bypass -File .\fleet-coord\hardware\tools\start_phone_camera.ps1 -OpenLoopBench
+```
+
+It starts the phone server, prints the phone page address, waits while you tap
+**Start camera** and press Enter, then opens the tag 21 open-loop bench using
+the local `http://127.0.0.1:8765/video` stream. Add `-HostIP 192.168.x.x` if
+automatic laptop address selection chooses the wrong Wi-Fi adapter.
+
 ## Expected numbers (from tests with a simulated camera and robots)
 | | Simulated | Real (expect worse) |
 |---|---|---|

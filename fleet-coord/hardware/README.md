@@ -15,17 +15,18 @@ Use a **dedicated router or a laptop hotspot**, not campus Wi-Fi. Set the SSID a
 
 ## First bring-up (one robot)
 1. Install in Arduino IDE: ESP32 board support, plus the libraries the vendor code needs: **Adafruit Motor Shield V2**, **Adafruit MCP23017**, Adafruit BusIO, and the `smorphi_single` library itself.
-2. Copy `config.example.h` → `config.h`, set `ROBOT_ID`, SSID, Wi-Fi password, and a non-empty `OTA_PASSWORD`. Use a different `ROBOT_ID` and static IP for each robot. Keep `config.h` local; it is git-ignored.
-3. Flash. Open Serial Monitor at 115200 and note the robot IP printed after `WiFi CONNECTED`. Use that address below; the IP depends on your router or hotspot.
-4. **Robot on a stand, wheels off the ground.** On the laptop:
+2. In Arduino IDE, open `firmware/smorphi_udp_bridge/smorphi_udp_bridge.ino`. The matching `config.h` must stay next to this sketch in the same folder. This folder is already named to match the `.ino`, so Arduino IDE can compile it directly without PlatformIO.
+3. The local `config.h` is already present on this machine. For another checkout, copy `config.example.h` to `config.h`, then set `ROBOT_ID`, Wi-Fi name/password, and a non-empty `OTA_PASSWORD` if OTA is wanted. Use a different `ROBOT_ID` and static IP for each robot. Keep `config.h` local; it is git-ignored.
+4. Select the ESP32 board and USB port in Arduino IDE, then click **Upload**. Open Serial Monitor at 115200 and note the robot IP printed after `WiFi CONNECTED`. Use that address below; the IP depends on your router or hotspot.
+5. **Robot on a stand, wheels off the ground.** On the laptop:
    ```
    cd hardware/smorphi_bridge
    python motion_test.py --host 192.168.32.20 latency --seconds 10
    python motion_test.py --host 192.168.32.20 square --speed 0.3 --seg 1
    ```
    Check each wheel turns the right way for forward, left, back, right. Replace `192.168.32.20` with the IP printed by your robot if it changes.
-5. Watchdog check: start `square`, press Ctrl+C mid-run, confirm the wheels stop within about 0.3 s. Then switch the router off while it's running and confirm the robot stops.
-6. On the floor: `calib --axis x` and `calib --axis y` at 0.10, 0.15, 0.20 m/s. Record the actual/commanded ratio per robot. The vendor library runs the motors open-loop (no encoder feedback), so expect each robot to differ; the overhead camera closes the loop later.
+6. Watchdog check: start `square`, press Ctrl+C mid-run, confirm the wheels stop within about 0.3 s. Then switch the router off while it's running and confirm the robot stops.
+7. On the floor: `calib --axis x` and `calib --axis y` at 0.10, 0.15, 0.20 m/s. Record the actual/commanded ratio per robot. The vendor library runs the motors open-loop (no encoder feedback), so expect each robot to differ; the overhead camera closes the loop later.
 
 ## OTA updates (after the first USB flash)
 
