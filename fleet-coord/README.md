@@ -4,7 +4,7 @@ Human-aware multi-robot coordination on Smorphi robots (FYP). Design docs live i
 
 ## Guides, in order
 1. `hardware/README.md` — flash the robot firmware, bench-test the Wi-Fi link, calibrate speed.
-2. `hardware/tools/README.md` — phone camera, ArUco tags, calibration, click-to-drive.
+2. `hardware/tools/README.md` — built-in phone camera web page, ArUco tags, calibration, click-to-drive.
 
 ## Layout
 ```

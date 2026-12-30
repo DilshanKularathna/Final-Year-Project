@@ -3,7 +3,7 @@
 ## What's here
 | File | Runs on | Purpose |
 |---|---|---|
-| `../firmware/smorphi_udp_bridge/smorphi_udp_bridge.ino` | robot ESP32 | Receives velocity commands over Wi-Fi UDP, drives the robot via the vendor `smorphi_single` library's `Move()`. Local safety: 300 ms command watchdog, speed limits, wheel desaturation, Wi-Fi-loss stop, latched e-stop. |
+| `../firmware/smorphi_udp_bridge/smorphi_udp_bridge.ino` | robot ESP32 | Receives velocity commands over Wi-Fi UDP, drives the robot via the vendor `smorphi_single` library's `Move()`, and serves ArduinoOTA. Local safety: 300 ms command watchdog, speed limits, wheel desaturation, Wi-Fi-loss stop, latched e-stop. |
 | `../firmware/smorphi_udp_bridge/config.example.h` | — | Copy to `config.h` per robot: robot ID, Wi-Fi, limits. |
 | `smorphi_bridge/smorphi_link.py` | laptop | Python client: `send_velocity`, `stop`, `estop`, `ping`, telemetry, latency stats. |
 | `smorphi_bridge/motion_test.py` | laptop | Bench tests: latency, square, rotate, speed calibration. |
@@ -15,7 +15,7 @@ Use a **dedicated router or a laptop hotspot**, not campus Wi-Fi. Set the SSID a
 
 ## First bring-up (one robot)
 1. Install in Arduino IDE: ESP32 board support, plus the libraries the vendor code needs: **Adafruit Motor Shield V2**, **Adafruit MCP23017**, Adafruit BusIO, and the `smorphi_single` library itself.
-2. Copy `config.example.h` → `config.h`, set `ROBOT_ID`, SSID, password.
+2. Copy `config.example.h` → `config.h`, set `ROBOT_ID`, SSID, Wi-Fi password, and a non-empty `OTA_PASSWORD`. Use a different `ROBOT_ID` and static IP for each robot. Keep `config.h` local; it is git-ignored.
 3. Flash. Open Serial Monitor at 115200 and note the robot IP printed after `WiFi CONNECTED`. Use that address below; the IP depends on your router or hotspot.
 4. **Robot on a stand, wheels off the ground.** On the laptop:
    ```
@@ -26,6 +26,17 @@ Use a **dedicated router or a laptop hotspot**, not campus Wi-Fi. Set the SSID a
    Check each wheel turns the right way for forward, left, back, right. Replace `192.168.32.20` with the IP printed by your robot if it changes.
 5. Watchdog check: start `square`, press Ctrl+C mid-run, confirm the wheels stop within about 0.3 s. Then switch the router off while it's running and confirm the robot stops.
 6. On the floor: `calib --axis x` and `calib --axis y` at 0.10, 0.15, 0.20 m/s. Record the actual/commanded ratio per robot. The vendor library runs the motors open-loop (no encoder feedback), so expect each robot to differ; the overhead camera closes the loop later.
+
+## OTA updates (after the first USB flash)
+
+The UDP bridge starts ArduinoOTA after joining Wi-Fi and stops the motors before writing firmware. The robot advertises as `smorphi-<ROBOT_ID>.local` and reboots after a successful update.
+
+1. Set `OTA_PASSWORD` in that robot's local `config.h`, then upload the firmware once by USB. OTA cannot be enabled until a firmware containing `ArduinoOTA` has booted.
+2. Keep the laptop on the same network. In Arduino IDE, choose the robot's `smorphi-1` or `smorphi-2` network port under **Tools → Port**, then upload the updated sketch. If the name does not resolve, use the robot IP shown in Serial Monitor and check that Windows Firewall permits the IDE/ESP OTA traffic on the active network profile.
+3. Wait for the robot to reboot. Confirm its Wi-Fi address in Serial Monitor and run a UDP ping before moving it.
+4. If OTA fails, reconnect USB and upload the same sketch locally. Do not change the robot's `ROBOT_ID` during a routine OTA update.
+
+The `multi_robot_platformio` directory contains a separate sample OTA module, but its sample robot main files are not this Smorphi UDP bridge. Use the ArduinoOTA service in this directory for the physical demo.
 
 ## Things found in the vendor library worth knowing
 - **PWM overflow:** wheel speed maps to PWM as `v * 235 / 1.1 + 20` with no upper clamp, so any wheel above 1.1 m/s wraps around to a wrong low value. The firmware's desaturation prevents this. Don't call the library's `Move*()` functions directly with large values.

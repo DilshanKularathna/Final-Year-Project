@@ -32,6 +32,7 @@
 
 #include <WiFi.h>
 #include <WiFiUdp.h>
+#include <ArduinoOTA.h>
 #include <smorphi_single.h>
 
 #include "config.h"
@@ -64,11 +65,54 @@ uint16_t pcPort = 0;
 
 uint32_t lastTelemMs = 0;
 bool wasConnected = false;
+bool otaStarted = false;
 uint32_t lastStatusPrintMs = 0;
 uint32_t lastIrMs = 0;
 uint32_t lastWifiTryMs = 0;
 
 char rxBuf[96];
+
+void stopMotors();
+
+// ---- OTA -----------------------------------------------------------------
+void startOtaService() {
+  if (otaStarted) return;
+
+#ifndef OTA_PASSWORD
+  Serial.println("OTA disabled: define OTA_PASSWORD in config.h and flash over USB");
+  return;
+#else
+  char hostname[24];
+  snprintf(hostname, sizeof(hostname), "smorphi-%d", ROBOT_ID);
+  ArduinoOTA.setHostname(hostname);
+  ArduinoOTA.setPassword(OTA_PASSWORD);
+
+  ArduinoOTA.onStart([]() {
+    // Keep the chassis stationary while flash is being written.
+    stopMotors();
+    requestedVx = requestedVy = requestedW = 0;
+    watchdogStopped = true;
+    Serial.println("OTA update started; motors stopped");
+  });
+  ArduinoOTA.onEnd([]() {
+    Serial.println("OTA update complete; rebooting");
+  });
+  ArduinoOTA.onError([](ota_error_t error) {
+    Serial.printf("OTA error: %u\n", static_cast<unsigned int>(error));
+    stopMotors();
+  });
+
+  ArduinoOTA.begin();
+  otaStarted = true;
+  Serial.printf("OTA ready at %s.local\n", hostname);
+#endif
+}
+
+void stopOtaService() {
+  if (!otaStarted) return;
+  ArduinoOTA.end();
+  otaStarted = false;
+}
 
 // ---- Motion -------------------------------------------------------------
 void stopMotors() {
@@ -263,6 +307,7 @@ void setup() {
   if (WiFi.status() == WL_CONNECTED) {
     printWifiConnected();
     wasConnected = true;
+    startOtaService();
   } else {
     Serial.printf("WiFi NOT connected to \"%s\": %s. Will keep retrying.\n",
                   WIFI_SSID, wifiStatusName(WiFi.status()));
@@ -278,6 +323,7 @@ void loop() {
     watchdogStopped = true;
     haveSeq = false;
     if (wasConnected) {
+      stopOtaService();
       Serial.println("WiFi LOST: robot stopped, reconnecting");
       wasConnected = false;
     }
@@ -297,8 +343,11 @@ void loop() {
   }
   if (!wasConnected) {
     printWifiConnected();
+    startOtaService();
     wasConnected = true;
   }
+
+  ArduinoOTA.handle();
 
   // Drain all waiting packets so we always act on the newest command.
   int len;

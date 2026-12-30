@@ -5,8 +5,8 @@ can leave you seconds behind reality, which makes closed-loop control
 unstable. A background thread keeps reading and only the latest frame is kept.
 
 Sources:
-  "http://<phone-ip>:8080/video"   Android "IP Webcam" app (MJPEG)
-  "0", "1", ...                    USB webcam / DroidCam / phone-as-webcam
+  "http://127.0.0.1:8765/video"    built-in fleet-coord phone web page
+  "0", "1", ...                    local USB/webcam device
   "path/to/video.mp4"              recorded video (for testing)
 """
 

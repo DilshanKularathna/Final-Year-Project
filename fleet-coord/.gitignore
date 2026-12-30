@@ -2,6 +2,8 @@ firmware/smorphi_udp_bridge/config.h
 hardware/smorphi_bridge/robots.json
 __pycache__/
 *.pyc
+.venv/
+.phone_camera_certs/
 hardware/tools/arena.json
 logs/
 .pytest_cache/

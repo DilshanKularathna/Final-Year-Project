@@ -12,6 +12,10 @@
 #define WIFI_SSID "fleet-net"
 #define WIFI_PASS "change-me"
 
+// Uncomment and set a private password to enable ArduinoOTA.
+// OTA stays disabled until this is configured.
+// #define OTA_PASSWORD "set-your-private-ota-password"
+
 // Static IPs make robots easy to find: robot N = 192.168.50.(100 + N)
 #define USE_STATIC_IP 1
 #define NET_A 192

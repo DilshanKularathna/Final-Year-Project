@@ -1,3 +1,7 @@
 numpy>=1.24
 opencv-contrib-python>=4.8   # ArUco is in the contrib build; on a headless server use opencv-contrib-python-headless
 pytest>=7                    # tests only
+fastapi>=0.115
+uvicorn[standard]>=0.30
+cryptography>=42
+httpx>=0.27                   # FastAPI test client

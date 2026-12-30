@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#10252d">
+  <title>Fleet Coord Camera</title>
+  <style>
+    :root { color-scheme: dark; font: 16px system-ui, sans-serif; }
+    body { max-width: 760px; margin: 0 auto; padding: 18px; background: #10252d; color: #edf7f5; }
+    h1 { font-size: 1.4rem; margin: 0 0 8px; }
+    p { line-height: 1.4; color: #c4d6d4; }
+    video { display: block; width: 100%; max-height: 58vh; object-fit: contain; background: #071217; border-radius: 12px; }
+    .row { display: flex; flex-wrap: wrap; gap: 10px; margin: 12px 0; }
+    button, select { min-height: 44px; padding: 8px 14px; border: 0; border-radius: 8px; font: inherit; }
+    button { background: #40c9a2; color: #08251e; font-weight: 700; }
+    button:disabled { background: #50615e; color: #d2dcda; }
+    select { background: #e8f3f0; color: #10252d; }
+    #status { padding: 10px; border-radius: 8px; background: #183740; overflow-wrap: anywhere; }
+    small { color: #a9c0bd; }
+  </style>
+</head>
+<body>
+  <h1>Fleet Coord phone camera</h1>
+  <p>Keep this page open. Choose the rear camera, turn the phone landscape, and press Start. Frames go only to the laptop running this page.</p>
+  <video id="preview" autoplay playsinline muted></video>
+  <div class="row">
+    <select id="camera">
+      <option value="environment">Rear camera</option>
+      <option value="user">Front camera</option>
+    </select>
+    <button id="start">Start camera</button>
+    <button id="stop" disabled>Stop</button>
+  </div>
+  <div id="status">Camera stopped.</div>
+  <p><a href="/camera-ca.cer" download style="color:#8cebd0">Download the phone trust certificate</a></p>
+  <p><small>Capture is limited to 1280 px wide, 15 frames/s, JPEG quality 0.68. No audio is captured.</small></p>
+<script>
+(() => {
+  const video = document.querySelector('#preview');
+  const camera = document.querySelector('#camera');
+  const startButton = document.querySelector('#start');
+  const stopButton = document.querySelector('#stop');
+  const status = document.querySelector('#status');
+  const canvas = document.createElement('canvas');
+  const context = canvas.getContext('2d', { alpha: false });
+  let stream = null;
+  let socket = null;
+  let timer = null;
+  let sending = false;
+  let sent = 0;
+
+  function stopCamera() {
+    if (timer !== null) clearTimeout(timer);
+    timer = null;
+    if (socket) socket.close();
+    socket = null;
+    if (stream) stream.getTracks().forEach(track => track.stop());
+    stream = null;
+    video.srcObject = null;
+    sending = false;
+    startButton.disabled = false;
+    stopButton.disabled = true;
+    status.textContent = 'Camera stopped.';
+  }
+
+  function sendNextFrame() {
+    if (!stream || !socket || socket.readyState !== WebSocket.OPEN) return;
+    if (!sending && socket.bufferedAmount < 250000 && video.readyState >= 2) {
+      sending = true;
+      context.drawImage(video, 0, 0, canvas.width, canvas.height);
+      canvas.toBlob(blob => {
+        if (blob && socket && socket.readyState === WebSocket.OPEN) {
+          socket.send(blob);
+          sent += 1;
+          status.textContent = `Streaming ${canvas.width}×${canvas.height} · ${sent} frames sent`;
+        }
+        sending = false;
+      }, 'image/jpeg', 0.68);
+    }
+    timer = setTimeout(sendNextFrame, 1000 / 15);
+  }
+
+  startButton.addEventListener('click', async () => {
+    startButton.disabled = true;
+    status.textContent = 'Requesting camera permission…';
+    try {
+      stream = await navigator.mediaDevices.getUserMedia({
+        audio: false,
+        video: {
+          facingMode: { ideal: camera.value },
+          width: { ideal: 1280, max: 1920 },
+          height: { ideal: 720, max: 1080 },
+          frameRate: { ideal: 20, max: 30 }
+        }
+      });
+      video.srcObject = stream;
+      await video.play();
+      const scale = Math.min(1, 1280 / video.videoWidth);
+      canvas.width = Math.round(video.videoWidth * scale);
+      canvas.height = Math.round(video.videoHeight * scale);
+      const wsScheme = location.protocol === 'https:' ? 'wss:' : 'ws:';
+      socket = new WebSocket(`${wsScheme}//${location.host}/ws`);
+      socket.binaryType = 'arraybuffer';
+      socket.onopen = () => {
+        sent = 0;
+        stopButton.disabled = false;
+        status.textContent = `Camera connected · ${canvas.width}×${canvas.height}`;
+        sendNextFrame();
+      };
+      socket.onerror = () => { status.textContent = 'Camera link error. Check the laptop page and Wi-Fi.'; };
+      socket.onclose = () => {
+        if (stream) status.textContent = 'Camera link closed.';
+      };
+    } catch (error) {
+      status.textContent = `${error.name}: ${error.message}`;
+      stopCamera();
+    }
+  });
+
+  stopButton.addEventListener('click', stopCamera);
+  window.addEventListener('pagehide', stopCamera);
+})();
+</script>
+</body>
+</html>

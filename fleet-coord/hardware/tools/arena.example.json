@@ -1,7 +1,7 @@
 {
   "camera": {
-    "source": "http://192.168.50.20:8080/video",
-    "note": "Android 'IP Webcam' app: http://<phone-ip>:8080/video . Or a USB/DroidCam index like 0."
+    "source": "http://127.0.0.1:8765/video",
+    "note": "Local fleet-coord phone camera page. Start phone_camera_server.py, then open its HTTPS URL on the phone."
   },
   "aruco_dictionary": "DICT_4X4_50",
   "arena": { "x_min": 0.0, "x_max": 3.0, "y_min": 0.0, "y_max": 2.0 },

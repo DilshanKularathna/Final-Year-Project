@@ -1,7 +1,7 @@
 """Step 1: check the phone stream and find out which ArUco dictionary and IDs
 your printed tags use.
 
-  python find_tags.py --source http://<phone-ip>:8080/video
+  python find_tags.py --source http://127.0.0.1:8765/video
   python find_tags.py --image photo_of_tags.jpg       # works on a photo too
 
 Keys in the window: d = scan all dictionaries on the current frame,
